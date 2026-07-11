@@ -1,0 +1,277 @@
+/* ============================================
+   Reusable Components
+   ============================================ */
+
+/* Glass Panel */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Section Header */
+.section-header {
+  text-align: center;
+  margin-bottom: clamp(2rem, 5vh, 4rem);
+}
+
+.section-tag {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--color-electric);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  padding: 0.4em 1.2em;
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  border-radius: 50px;
+  background: rgba(0, 212, 255, 0.05);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--color-white), var(--color-electric));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.5rem;
+}
+
+.section-desc {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  color: var(--color-white-dim);
+  opacity: 0.7;
+}
+
+/* Buttons */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 2.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: 50px;
+  overflow: hidden;
+  transition: all 0.4s var(--ease-smooth);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-electric-dim), var(--color-electric));
+  color: var(--color-black);
+  border: 1px solid var(--color-electric);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glow-electric);
+}
+
+.btn-glow .btn-shine {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  animation: btn-shine 3s infinite;
+}
+
+.btn-terminal {
+  background: rgba(0, 212, 255, 0.1);
+  border: 1px solid var(--color-electric);
+  color: var(--color-electric);
+  padding: 0.75rem 2rem;
+  margin-top: 1.5rem;
+  border-radius: 8px;
+}
+
+.btn-terminal:hover {
+  background: rgba(0, 212, 255, 0.2);
+  box-shadow: var(--glow-electric);
+}
+
+.btn-music {
+  background: rgba(255, 215, 0, 0.1);
+  border: 1px solid var(--color-gold);
+  color: var(--color-gold);
+  padding: 0.6rem 1.5rem;
+  border-radius: 50px;
+  font-size: 0.9rem;
+}
+
+.btn-music:hover {
+  background: rgba(255, 215, 0, 0.2);
+  box-shadow: var(--glow-gold);
+}
+
+.btn-submit {
+  background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(0, 212, 255, 0.4));
+  border: 1px solid var(--color-electric);
+  color: var(--color-electric);
+  padding: 0.7rem 1.8rem;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+}
+
+.btn-submit:hover {
+  box-shadow: var(--glow-electric);
+  transform: translateY(-1px);
+}
+
+/* Audio Controls — compact mixer */
+.audio-controls {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  z-index: var(--z-audio);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 50px;
+  transition: opacity 0.3s;
+  transform: scale(0.82);
+  transform-origin: bottom right;
+}
+
+.audio-controls .audio-btn {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
+.audio-controls .volume-slider {
+  width: 52px;
+}
+
+.audio-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--color-electric);
+  font-size: 1rem;
+  transition: all 0.3s;
+}
+
+.audio-btn:hover {
+  background: rgba(0, 212, 255, 0.15);
+  box-shadow: var(--glow-electric);
+}
+
+.volume-slider {
+  width: 80px;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  outline: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-electric);
+  cursor: pointer;
+  box-shadow: var(--glow-electric);
+}
+
+/* Locked Overlay */
+.locked-overlay {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+body:not(.authenticated) .locked-overlay {
+  opacity: 1;
+}
+
+.locked-overlay .locked-content {
+  display: none;
+}
+
+/* Lightning Overlay */
+.lightning-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-lightning);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.lightning-flash {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at var(--lx, 50%) var(--ly, 30%), rgba(0, 212, 255, 0.3) 0%, transparent 70%);
+  opacity: 0;
+}
+
+.lightning-bolt {
+  position: absolute;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--color-electric-bright), transparent);
+  box-shadow: 0 0 20px var(--color-electric), 0 0 40px var(--color-electric);
+  opacity: 0;
+  transform-origin: top center;
+}
+
+/* Footer */
+.site-footer {
+  padding: 3rem 2rem;
+  text-align: center;
+  position: relative;
+  z-index: var(--z-content);
+}
+
+.footer-content p {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 0.5rem;
+}
+
+.footer-content .fa-heart {
+  color: var(--color-red);
+  animation: heartbeat 1.5s infinite;
+}
+
+.footer-tag {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--color-electric);
+  opacity: 0.6;
+}

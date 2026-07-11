@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A private cinematic birthday experience for Youssef — built with love by Malak.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Agent Toti — Birthday Mission</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Particle Canvas -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Lightning Overlay -->
+  <div class="lightning-overlay" id="lightning-overlay" aria-hidden="true"></div>
+
+  <!-- Progress Indicator -->
+  <nav class="scroll-progress" id="scroll-progress" aria-label="Scroll progress">
+    <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+  </nav>
+
+  <!-- Fullscreen Intro Video (no UI chrome) -->
+  <div id="fullscreen-video-stage" class="fullscreen-video-stage hidden" aria-hidden="true">
+    <video
+      id="intro-video-fullscreen"
+      class="fullscreen-video"
+      playsinline
+      preload="auto"
+    >
+      <source src="intro2.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- ==================== SECTION 1: WELCOME ==================== -->
+  <section id="welcome" class="section section-welcome" data-section="welcome">
+    <div class="welcome-bg">
+      <div class="energy-grid"></div>
+      <div class="glow-orb glow-orb--1"></div>
+      <div class="glow-orb glow-orb--2"></div>
+      <div class="glow-orb glow-orb--3"></div>
+    </div>
+
+    <div class="welcome-content">
+      <div class="welcome-badge" data-animate="fade-up">
+        <i class="fas fa-bolt"></i>
+        <span>CLASSIFIED MISSION</span>
+      </div>
+
+      <h1 class="welcome-title" data-animate="fade-up" data-delay="0.2">
+        <span class="title-line">Happy Birthday</span>
+        <span class="title-name" id="recipient-name">Youssef</span>
+      </h1>
+
+      <p class="welcome-subtitle" data-animate="fade-up" data-delay="0.4">
+        A cinematic experience built exclusively for you
+      </p>
+
+      <div class="welcome-instructions" data-animate="fade-up" data-delay="0.6">
+        <div class="instruction-item">
+          <i class="fas fa-volume-up"></i>
+          <span>Turn Volume Up</span>
+        </div>
+        <div class="instruction-item">
+          <i class="fas fa-headphones"></i>
+          <span>Wear Headphones</span>
+        </div>
+        <div class="instruction-item">
+          <i class="fas fa-couch"></i>
+          <span>Get Comfortable</span>
+        </div>
+        <div class="instruction-item highlight">
+          <i class="fas fa-heart"></i>
+          <span>This was made only for you</span>
+        </div>
+      <div class="instruction-item">
+        <i class="fas fa-hand-pointer"></i>
+        <span>Press the button when you're ready</span>
+      </div>
+        <div class="instruction-item">
+          <i class="fas fa-eye"></i>
+          <span>Don't skip anything</span>
+        </div>
+        <div class="instruction-item">
+          <i class="fas fa-star"></i>
+          <span>Enjoy every moment</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-glow" id="start-mission-btn" data-animate="fade-up" data-delay="0.8">
+        <span class="btn-text">Start Mission</span>
+        <span class="btn-icon"><i class="fas fa-bolt"></i></span>
+        <span class="btn-shine"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Video section removed — plays fullscreen via overlay after Start Mission -->
+
+  <!-- ==================== SECTION 3: AUTHENTICATION ==================== -->
+  <section id="auth" class="section section-auth auth-overlay hidden-section" data-section="auth">
+    <div class="section-header">
+      <span class="section-tag">SECURITY PROTOCOL</span>
+      <h2 class="section-title">Agent Authentication</h2>
+    </div>
+
+    <div class="auth-terminal" id="auth-terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <span class="terminal-title">STORM_VAULT_AUTH_v2.0</span>
+        <div class="terminal-status">
+          <span class="status-dot"></span>
+          <span>SECURE CONNECTION</span>
+        </div>
+      </div>
+
+      <div class="terminal-body">
+        <div class="terminal-question" id="auth-question-block">
+          <p class="auth-question-text" id="auth-question-text"></p>
+          <div class="terminal-input-group">
+            <span class="input-prefix">&gt;</span>
+            <input
+              type="text"
+              id="auth-input"
+              class="terminal-input"
+              placeholder="Enter codename..."
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+          <button class="btn btn-terminal" id="auth-submit">
+            <i class="fas fa-unlock"></i> Authenticate
+          </button>
+        </div>
+
+        <div class="auth-result hidden" id="auth-result">
+          <div class="auth-success hidden" id="auth-success">
+            <div class="success-icon"><i class="fas fa-bolt"></i></div>
+            <h3 id="auth-success-text">Welcome Agent Toti.</h3>
+            <p>Clearance granted. Unlocking classified content...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-flash-quote hidden" id="auth-flash-quote" aria-live="polite"></div>
+  </section>
+
+  <!-- ==================== LOCKED OVERLAY (pre-auth) — hidden, flow uses stage gates ==================== -->
+  <div class="locked-overlay hidden" id="locked-overlay" aria-hidden="true">
+    <div class="locked-content">
+      <i class="fas fa-lock"></i>
+      <p>Complete authentication to unlock</p>
+    </div>
+  </div>
+
+  <!-- ==================== SECTION 4: PERSONAL MESSAGE ==================== -->
+  <section id="message" class="section section-message locked-content-section" data-section="message">
+    <div class="section-header">
+      <span class="section-tag">CLASSIFIED TRANSMISSION</span>
+      <h2 class="section-title">A Message For You</h2>
+    </div>
+
+    <div class="message-center">
+      <div class="message-letter glass-panel">
+        <div class="letter-header">
+          <i class="fas fa-envelope-open-text"></i>
+          <span id="message-greeting">Hey, Agent Toti. ❤️</span>
+        </div>
+        <div class="letter-body" id="message-body"></div>
+        <div class="letter-signature" id="message-signature"></div>
+      </div>
+
+      <button class="btn btn-primary btn-glow btn-continue hidden" id="message-continue-btn">
+        <span class="btn-text">Continue to Missions</span>
+        <span class="btn-icon"><i class="fas fa-bolt"></i></span>
+        <span class="btn-shine"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 5: CTF CHALLENGE ==================== -->
+  <section id="ctf" class="section section-ctf locked-content-section" data-section="ctf">
+    <div class="section-header">
+      <span class="section-tag">MISSION CHALLENGES</span>
+      <h2 class="section-title">Agent Trials</h2>
+      <p class="section-desc">Complete all 10 missions to unlock the full archive</p>
+    </div>
+
+    <div class="ctf-progress">
+      <div class="ctf-progress-bar">
+        <div class="ctf-progress-fill" id="ctf-progress-fill"></div>
+      </div>
+      <span class="ctf-progress-text" id="ctf-progress-text">Mission 0 / 10</span>
+    </div>
+
+    <div class="ctf-container" id="ctf-container">
+      <!-- Challenge cards rendered by JS -->
+    </div>
+
+    <div class="ctf-archive hidden" id="ctf-archive">
+      <h3 class="archive-title">
+        <i class="fas fa-archive"></i> Mission Archive — All Challenges Solved
+      </h3>
+      <div class="archive-grid" id="archive-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6: TIMELINE ==================== -->
+  <section id="timeline" class="section section-timeline locked-content-section" data-section="timeline">
+    <div class="section-header">
+      <span class="section-tag">OUR FUTURE</span>
+      <h2 class="section-title">Timeline of Us</h2>
+    </div>
+
+    <div class="timeline-wrapper">
+      <div class="timeline-track" id="timeline-track">
+        <!-- Timeline items rendered by JS -->
+      </div>
+      <div class="timeline-scroll-hint">
+        <i class="fas fa-arrows-left-right"></i>
+        <span>Swipe to explore</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 7: VAULT ==================== -->
+  <section id="vault" class="section section-vault locked-content-section" data-section="vault">
+    <div class="vault-container" id="vault-container">
+      <!-- Locked State -->
+      <div class="vault-locked" id="vault-locked">
+        <div class="vault-door">
+          <div class="vault-lock-animation">
+            <div class="lock-ring"></div>
+            <div class="lock-ring lock-ring--2"></div>
+            <i class="fas fa-lock vault-lock-icon"></i>
+          </div>
+          <h2 class="vault-title">LOCKED</h2>
+          <p class="vault-teaser">Something extraordinary awaits beyond this vault...</p>
+
+          <div class="countdown" id="countdown">
+            <div class="countdown-item">
+              <span class="countdown-value" id="cd-days">00</span>
+              <span class="countdown-label">Days</span>
+            </div>
+            <div class="countdown-separator">:</div>
+            <div class="countdown-item">
+              <span class="countdown-value" id="cd-hours">00</span>
+              <span class="countdown-label">Hours</span>
+            </div>
+            <div class="countdown-separator">:</div>
+            <div class="countdown-item">
+              <span class="countdown-value" id="cd-minutes">00</span>
+              <span class="countdown-label">Minutes</span>
+            </div>
+            <div class="countdown-separator">:</div>
+            <div class="countdown-item">
+              <span class="countdown-value" id="cd-seconds">00</span>
+              <span class="countdown-label">Seconds</span>
+            </div>
+          </div>
+
+          <p class="vault-unlock-date">
+            <i class="fas fa-calendar-alt"></i>
+            Unlock Date: <strong>17 July 2026</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Unlocked State -->
+      <div class="vault-unlocked hidden" id="vault-unlocked">
+        <div class="vault-reveal">
+          <div class="vault-burst"></div>
+          <h2 class="vault-reveal-title">
+            <i class="fas fa-bolt"></i> VAULT UNLOCKED
+          </h2>
+          <p class="vault-reveal-subtitle">Happy Birthday, Agent Toti</p>
+
+          <div class="vault-content glass-panel">
+            <div class="vault-message">
+              <p>You made it through every storm, every challenge, every locked door.</p>
+              <p>This vault was sealed until your birthday — and now it's yours.</p>
+              <p class="vault-highlight">Replace this message in <code>js/vault.js</code> with your special surprise content, photos, or gifts.</p>
+              <p>Every year, this vault will hold something new. Our story is just beginning.</p>
+              <p class="vault-love">I love you, Youssef. Forever and always.</p>
+              <p class="vault-signature">— Malak ⚡💙</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compact Audio Mixer (hidden during intro video) -->
+  <div class="audio-controls" id="audio-controls" aria-label="Volume controls">
+    <audio id="bg-music" loop preload="auto"></audio>
+    <button type="button" class="audio-btn" id="mute-btn" aria-label="Mute">
+      <i class="fas fa-volume-up" id="mute-icon"></i>
+    </button>
+    <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="70" aria-label="Volume">
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer locked-content-section">
+    <div class="footer-content">
+      <p>Crafted with <i class="fas fa-heart"></i> by Malak for Youssef</p>
+      <p class="footer-tag">Agent Toti — Birthday Mission 2026</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="data/config.js"></script>
+  <script src="data/ctf-data.js"></script>
+  <script src="data/personal-message.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/lightning.js"></script>
+  <script src="js/scroll-controller.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ctf.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/vault.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

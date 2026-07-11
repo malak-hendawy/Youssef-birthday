@@ -1,0 +1,173 @@
+/* ============================================
+   Responsive Styles
+   ============================================ */
+
+@media (max-width: 1024px) {
+  .message-container {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    max-width: 600px;
+  }
+
+  .message-photo-wrap {
+    max-width: 350px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding: clamp(2rem, 6vh, 4rem) var(--section-padding-x);
+  }
+
+  .section-title {
+    font-size: var(--text-xl);
+  }
+
+  .welcome-content {
+    padding: 0 0.25rem;
+  }
+
+  .welcome-instructions {
+    max-width: 100%;
+  }
+
+  .instruction-item {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .btn {
+    padding: 0.85rem 2rem;
+  }
+
+  .audio-controls {
+    bottom: 1rem;
+    right: 1rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .volume-slider {
+    width: 60px;
+  }
+
+  .terminal-body {
+    padding: 1.25rem;
+  }
+
+  .auth-question-text {
+    font-size: 1rem;
+  }
+
+  .message-letter {
+    padding: 1.5rem;
+  }
+
+  .music-player {
+    flex-direction: column;
+    text-align: center;
+    padding: 1rem;
+  }
+
+  .ctf-card {
+    padding: 1.5rem;
+  }
+
+  .ctf-input-group {
+    flex-direction: column;
+  }
+
+  .countdown {
+    gap: 0.25rem;
+  }
+
+  .countdown-item {
+    padding: 0.75rem 0.6rem;
+    min-width: 55px;
+  }
+
+  .countdown-separator {
+    font-size: 1.2rem;
+  }
+
+  .vault-door {
+    padding: 2rem 1rem;
+  }
+
+  .archive-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ctf-reveal-photo img,
+  .ctf-reveal-video video {
+    max-height: 45vh;
+  }
+
+  .ctf-reveal-message {
+    font-size: 0.95rem;
+    padding: 1rem;
+  }
+
+  .auth-overlay.auth-stage-active {
+    padding: clamp(1.5rem, 5vh, 3rem) var(--section-padding-x);
+  }
+}
+
+@media (max-width: 480px) {
+  .title-name {
+    font-size: clamp(2.5rem, 12vw, 4rem);
+  }
+
+  .welcome-badge {
+    font-size: 0.65rem;
+    padding: 0.4em 1em;
+  }
+
+  .section-tag {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+  }
+
+  .terminal-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .terminal-title {
+    order: 3;
+    width: 100%;
+    text-align: center;
+  }
+
+  .countdown-value {
+    font-size: 1.3rem;
+  }
+
+  .countdown-label {
+    font-size: 0.55rem;
+  }
+
+  .vault-title {
+    letter-spacing: 0.15em;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [data-animate] {
+    opacity: 1;
+  }
+}
+
+/* Touch devices */
+@media (hover: none) {
+  .instruction-item:hover {
+    transform: none;
+  }
+}

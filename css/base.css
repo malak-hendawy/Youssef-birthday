@@ -1,0 +1,256 @@
+/* ============================================
+   Base Styles & Reset
+   ============================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: clamp(14px, 2.8vw, 16px);
+  scroll-behavior: auto;
+}
+
+@supports (padding: env(safe-area-inset-top)) {
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .audio-controls {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    right: calc(1rem + env(safe-area-inset-right));
+  }
+}
+
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--color-black);
+  color: var(--color-white);
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.scroll-locked {
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Welcome stage: allow scroll within welcome only (to reach the button) */
+body.scroll-welcome-only {
+  overflow-x: hidden;
+}
+
+body.scroll-welcome-only #welcome {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* Hide future sections until their stage — keeps page height = welcome only */
+body[data-flow-stage="welcome"] #auth,
+body[data-flow-stage="welcome"] .locked-content-section,
+body[data-flow-stage="welcome"] .site-footer,
+body[data-flow-stage="video"] #auth,
+body[data-flow-stage="video"] .locked-content-section,
+body[data-flow-stage="video"] .site-footer,
+body[data-flow-stage="auth"] .locked-content-section,
+body[data-flow-stage="auth"] .site-footer,
+body[data-flow-stage="journey"] #timeline,
+body[data-flow-stage="journey"] #vault,
+body[data-flow-stage="journey"] #ctf,
+body[data-flow-stage="journey"] .site-footer,
+body[data-flow-stage="ctf"] #timeline,
+body[data-flow-stage="ctf"] #vault,
+body[data-flow-stage="ctf"] .site-footer {
+  display: none !important;
+}
+
+body.chrome-hidden .audio-controls,
+body.chrome-hidden .scroll-progress,
+body.chrome-hidden .lightning-overlay {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.lenis.lenis-stopped body[data-flow-stage="ctf"],
+html.lenis.lenis-stopped body[data-flow-stage="journey"] {
+  overflow: visible;
+}
+
+body[data-flow-stage="journey"] #message.message-stage-active {
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+body.flow-complete #welcome,
+body.flow-complete #auth,
+body.flow-complete #message,
+body.flow-complete #ctf,
+body.flow-complete #timeline,
+body.flow-complete #vault,
+body.flow-complete .site-footer {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+body.flow-complete #auth.auth-overlay {
+  position: relative;
+  inset: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body.flow-complete #ctf .ctf-archive {
+  display: block;
+}
+
+::selection {
+  background: var(--color-electric);
+  color: var(--color-black);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--color-electric);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+code {
+  font-family: var(--font-display);
+  font-size: 0.85em;
+  color: var(--color-electric);
+  background: rgba(0, 212, 255, 0.1);
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+}
+
+/* Particle Canvas */
+#particle-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: var(--z-particles);
+  pointer-events: none;
+}
+
+/* Sections */
+.section {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--section-padding) var(--section-padding-x);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: var(--z-content);
+  width: 100%;
+}
+
+.hidden-section {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hidden-section.revealed {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.locked-content-section {
+  filter: blur(0);
+  transition: filter 0.8s var(--ease-cinematic);
+}
+
+body:not(.authenticated):not(.flow-complete) .locked-content-section {
+  pointer-events: none;
+}
+
+body.authenticated .locked-content-section,
+body.flow-complete .locked-content-section {
+  pointer-events: auto;
+  filter: blur(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Scroll Progress */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: var(--z-overlay);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--color-electric), var(--color-gold));
+  box-shadow: var(--glow-electric);
+  transition: width 0.1s linear;
+}
+
+/* Utility */
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
