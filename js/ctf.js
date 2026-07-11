@@ -84,8 +84,6 @@ const CTFModule = (() => {
 
   function buildRevealContent(question, options = {}) {
     const compact = options.compact || false;
-    const manualAllVideos = options.manualAllVideos || false;
-    let videoCount = 0;
 
     let html = `<div class="ctf-reveal-content${compact ? ' ctf-reveal-content--compact' : ''}">`;
 
@@ -103,22 +101,14 @@ const CTFModule = (() => {
                 onerror="this.src='assets/images/placeholder-photo.svg'">
             </div>`;
         } else if (item.type === 'video') {
-          const isFirstVideo = videoCount === 0;
-          videoCount++;
-          const autoplay = isFirstVideo && !manualAllVideos;
           html += `
-            <div class="ctf-reveal-video${autoplay ? '' : ' ctf-reveal-video--manual'}">
-              <video class="${autoplay ? 'ctf-autoplay-video' : 'ctf-manual-video'}" playsinline preload="metadata"
-                ${autoplay ? '' : 'controls'}
+            <div class="ctf-reveal-video ctf-reveal-video--manual">
+              <video class="ctf-manual-video" playsinline preload="metadata"
                 src="${escapeHtml(item.src)}"></video>
-              ${autoplay ? `
-                <button type="button" class="ctf-video-replay hidden" aria-label="Replay video">
-                  <i class="fas fa-redo"></i> Watch Again
-                </button>` : `
-                <button type="button" class="ctf-video-play-btn" aria-label="Play video">
-                  <i class="fas fa-play"></i>
-                  <span>Play Video</span>
-                </button>`}
+              <button type="button" class="ctf-video-play-btn" aria-label="Play video">
+                <i class="fas fa-play"></i>
+                <span>Play Video</span>
+              </button>
             </div>`;
         }
       });
@@ -139,17 +129,15 @@ const CTFModule = (() => {
   }
 
   function initRevealMedia(container, question, options = {}) {
-    initRevealVideos(container, question, options);
+    initRevealVideos(container, question);
     initRevealAudio(container, question, options);
   }
 
-  function initRevealVideos(container, question, options = {}) {
-    const autoplayFirst = options.autoplayFirst !== false;
+  function initRevealVideos(container, question) {
     const questionHasAudio = hasQuestionAudio(question);
 
     container.querySelectorAll('.ctf-reveal-video').forEach((wrap) => {
       const video = wrap.querySelector('video');
-      const replayBtn = wrap.querySelector('.ctf-video-replay');
       const playBtn = wrap.querySelector('.ctf-video-play-btn');
       if (!video || video.dataset.initialized) return;
 
@@ -167,47 +155,29 @@ const CTFModule = (() => {
       };
 
       const onVideoFinished = () => {
-        if (replayBtn) replayBtn.classList.remove('hidden');
         if (!questionHasAudio) AudioManager.onCtfMediaEnd(video);
-      };
-
-      if (wrap.classList.contains('ctf-reveal-video--manual') || !autoplayFirst) {
         if (playBtn) {
-          playBtn.addEventListener('click', () => {
-            playBtn.classList.add('hidden');
-            video.controls = true;
-            startVideoWithSound();
-            video.play().catch(() => {
-              video.muted = true;
-              video.play().catch(() => {});
-            });
-          });
+          playBtn.classList.remove('hidden');
+          playBtn.innerHTML = '<i class="fas fa-redo"></i><span>Watch Again</span>';
         }
-        video.addEventListener('ended', onVideoFinished);
-        return;
-      }
-
-      startVideoWithSound();
-
-      const tryPlay = () => {
-        video.play().catch(() => {
-          video.controls = true;
-        });
       };
 
-      if (video.readyState >= 2) tryPlay();
-      else video.addEventListener('loadeddata', tryPlay, { once: true });
+      if (playBtn) {
+        playBtn.addEventListener('click', () => {
+          playBtn.classList.add('hidden');
+          video.controls = true;
+          if (video.ended || video.currentTime > 0) {
+            video.currentTime = 0;
+          }
+          startVideoWithSound();
+          video.play().catch(() => {
+            video.muted = true;
+            video.play().catch(() => {});
+          });
+        });
+      }
 
       video.addEventListener('ended', onVideoFinished);
-
-      if (replayBtn) {
-        replayBtn.addEventListener('click', () => {
-          replayBtn.classList.add('hidden');
-          video.currentTime = 0;
-          if (!questionHasAudio) AudioManager.onCtfMediaStart(video, 'video');
-          video.play().catch(() => {});
-        });
-      }
     });
   }
 
@@ -423,7 +393,7 @@ const CTFModule = (() => {
         <div class="archive-card-number">MISSION ${String(q.id).padStart(2, '0')}</div>
         <p class="archive-card-question" dir="auto">${escapeHtml(q.question)}</p>
         <p class="archive-card-answer"><i class="fas fa-key"></i> ${escapeHtml(q.answer)}</p>
-        ${buildRevealContent(q, { compact: true, manualAllVideos: true })}
+        ${buildRevealContent(q, { compact: true })}
       `;
       grid.appendChild(card);
       initRevealMedia(card, q, { autoplayFirst: false });
