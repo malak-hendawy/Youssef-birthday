@@ -1,11 +1,13 @@
 /**
- * CTF Challenge Module
+ * CTF Challenge Module — Phase 1 (1–10) then Phase 2 (11–20)
  */
 const CTFModule = (() => {
   let currentQuestion = 1;
   let solvedQuestions = [];
+  let phase = 1;
   let usedWrongQuotes = [];
   const STORAGE_KEY = 'ctf_progress';
+  const PHASE_1_END = typeof CTF_PHASE_1_COUNT !== 'undefined' ? CTF_PHASE_1_COUNT : 10;
 
   function init() {
     loadProgress();
@@ -14,8 +16,12 @@ const CTFModule = (() => {
 
     window.addEventListener('auth:unlocked', () => renderCurrentQuestion());
     window.addEventListener('flow:ctf-started', () => renderCurrentQuestion());
+    window.addEventListener('flow:final-mission-started', () => {
+      startPhase2();
+      renderCurrentQuestion();
+    });
 
-    if (ScrollController.isFree()) {
+    if (isFullyComplete() || (ScrollController.isFree() && isPhase1Complete())) {
       showArchive();
     }
   }
@@ -26,11 +32,15 @@ const CTFModule = (() => {
       if (saved) {
         currentQuestion = saved.current || 1;
         solvedQuestions = saved.solved || [];
-        if (currentQuestion > CTF_QUESTIONS.length) currentQuestion = CTF_QUESTIONS.length + 1;
+        phase = saved.phase || 1;
+        if (phase === 'done') phase = 'done';
+        else if (Number(phase) === 2) phase = 2;
+        else phase = 1;
       }
     } catch (e) {
       currentQuestion = 1;
       solvedQuestions = [];
+      phase = 1;
     }
   }
 
@@ -38,16 +48,44 @@ const CTFModule = (() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       current: currentQuestion,
       solved: solvedQuestions,
+      phase,
     }));
   }
 
-  function isComplete() {
-    return currentQuestion > CTF_QUESTIONS.length ||
-      solvedQuestions.length >= CTF_QUESTIONS.length;
+  function getPhaseRange() {
+    if (phase === 2 || phase === 'done') {
+      return { start: PHASE_1_END + 1, end: CTF_QUESTIONS.length };
+    }
+    return { start: 1, end: PHASE_1_END };
   }
 
-  function hasQuestionAudio(question) {
-    return !!(question.audio && question.audio.trim());
+  function isPhase1Complete() {
+    if (phase === 2 || phase === 'done') return true;
+    const solvedPhase1 = solvedQuestions.filter((id) => id <= PHASE_1_END);
+    return solvedPhase1.length >= PHASE_1_END || currentQuestion > PHASE_1_END;
+  }
+
+  function isFullyComplete() {
+    return phase === 'done' ||
+      solvedQuestions.length >= CTF_QUESTIONS.length ||
+      currentQuestion > CTF_QUESTIONS.length;
+  }
+
+  function isComplete() {
+    if (phase === 2) {
+      return currentQuestion > CTF_QUESTIONS.length ||
+        solvedQuestions.filter((id) => id > PHASE_1_END).length >= (CTF_QUESTIONS.length - PHASE_1_END);
+    }
+    return isPhase1Complete() && phase === 1 && currentQuestion > PHASE_1_END;
+  }
+
+  function startPhase2() {
+    phase = 2;
+    if (currentQuestion <= PHASE_1_END) currentQuestion = PHASE_1_END + 1;
+    const archive = document.getElementById('ctf-archive');
+    if (archive) archive.classList.add('hidden');
+    saveProgress();
+    updateProgress();
   }
 
   function renderCurrentQuestion() {
@@ -57,7 +95,7 @@ const CTFModule = (() => {
     container.innerHTML = '';
     AudioManager.releaseCtfMedia();
 
-    if (isComplete()) {
+    if (phase === 1 && isPhase1Complete() && currentQuestion > PHASE_1_END) {
       showArchive();
       if (!ScrollController.isFree() && window.MissionFlow) {
         window.MissionFlow.onCtfComplete();
@@ -65,7 +103,22 @@ const CTFModule = (() => {
       return;
     }
 
+    if (phase === 2 && isFullyComplete()) {
+      phase = 'done';
+      saveProgress();
+      showArchive();
+      if (window.MissionFlow) window.MissionFlow.onFinalCtfComplete();
+      return;
+    }
+
+    if (phase === 'done') {
+      showArchive();
+      return;
+    }
+
     const q = CTF_QUESTIONS[currentQuestion - 1];
+    if (!q) return;
+
     const card = createQuestionCard(q);
     container.appendChild(card);
 
@@ -126,6 +179,10 @@ const CTFModule = (() => {
     html += `<p class="ctf-reveal-message${compact ? ' ctf-reveal-message--compact' : ''}" dir="auto">${escapeHtml(question.message)}</p>`;
     html += '</div>';
     return html;
+  }
+
+  function hasQuestionAudio(question) {
+    return !!(question.audio && question.audio.trim());
   }
 
   function initRevealMedia(container, question, options = {}) {
@@ -215,10 +272,14 @@ const CTFModule = (() => {
     card.dataset.questionId = question.id;
 
     const isSolved = solvedQuestions.includes(question.id);
+    const range = getPhaseRange();
+    const missionLabel = phase === 2
+      ? `FINAL ${String(question.id - PHASE_1_END).padStart(2, '0')}`
+      : String(question.id).padStart(2, '0');
 
     card.innerHTML = `
       <div class="ctf-card-header">
-        <span class="ctf-mission-number">MISSION ${String(question.id).padStart(2, '0')}</span>
+        <span class="ctf-mission-number">MISSION ${missionLabel}</span>
         <span class="ctf-status ${isSolved ? 'ctf-status--solved' : 'ctf-status--active'}">
           ${isSolved ? '✓ SOLVED' : '● ACTIVE'}
         </span>
@@ -312,11 +373,14 @@ const CTFModule = (() => {
     const reveal = card.querySelector(`#ctf-reveal-${question.id}`);
     if (!reveal || reveal.querySelector('.ctf-continue-btn')) return;
 
-    const isLast = question.id >= CTF_QUESTIONS.length;
+    const range = getPhaseRange();
+    const isLast = question.id >= range.end;
     const btn = document.createElement('button');
     btn.className = 'btn btn-primary btn-continue ctf-continue-btn';
     btn.innerHTML = isLast
-      ? '<span>Complete All Missions</span><i class="fas fa-trophy"></i>'
+      ? (phase === 2
+        ? '<span>Complete Final Missions</span><i class="fas fa-trophy"></i>'
+        : '<span>Complete All Missions</span><i class="fas fa-trophy"></i>')
       : '<span>Next Mission</span><i class="fas fa-arrow-right"></i>';
 
     btn.addEventListener('click', () => {
@@ -334,14 +398,29 @@ const CTFModule = (() => {
     currentQuestion++;
     saveProgress();
 
-    if (isComplete()) {
-      gsap.to(card, {
-        opacity: 0, y: -20, duration: 0.5,
-        onComplete: () => {
-          showArchive();
-          if (window.MissionFlow) window.MissionFlow.onCtfComplete();
-        },
-      });
+    const range = getPhaseRange();
+    const phaseDone = currentQuestion > range.end;
+
+    if (phaseDone) {
+      if (phase === 1) {
+        gsap.to(card, {
+          opacity: 0, y: -20, duration: 0.5,
+          onComplete: () => {
+            showArchive();
+            if (window.MissionFlow) window.MissionFlow.onCtfComplete();
+          },
+        });
+      } else {
+        phase = 'done';
+        saveProgress();
+        gsap.to(card, {
+          opacity: 0, y: -20, duration: 0.5,
+          onComplete: () => {
+            showArchive();
+            if (window.MissionFlow) window.MissionFlow.onFinalCtfComplete();
+          },
+        });
+      }
     } else {
       gsap.to(card, {
         opacity: 0, y: -20, duration: 0.5,
@@ -369,11 +448,16 @@ const CTFModule = (() => {
   function updateProgress() {
     const fill = document.getElementById('ctf-progress-fill');
     const text = document.getElementById('ctf-progress-text');
-    const solved = solvedQuestions.length;
-    const total = CTF_QUESTIONS.length;
+    const range = getPhaseRange();
+    const phaseSolved = solvedQuestions.filter((id) => id >= range.start && id <= range.end).length;
+    const phaseTotal = range.end - range.start + 1;
 
-    if (fill) fill.style.width = `${(solved / total) * 100}%`;
-    if (text) text.textContent = `Mission ${solved} / ${total}`;
+    if (fill) fill.style.width = `${(phaseSolved / phaseTotal) * 100}%`;
+    if (text) {
+      text.textContent = phase === 2 || phase === 'done'
+        ? `Final Mission ${phaseSolved} / ${phaseTotal}`
+        : `Mission ${phaseSolved} / ${phaseTotal}`;
+    }
   }
 
   function showArchive() {
@@ -386,7 +470,11 @@ const CTFModule = (() => {
     archive.classList.remove('hidden');
     grid.innerHTML = '';
 
-    CTF_QUESTIONS.forEach((q) => {
+    const maxId = isFullyComplete() || phase === 2 || phase === 'done'
+      ? CTF_QUESTIONS.length
+      : PHASE_1_END;
+
+    CTF_QUESTIONS.filter((q) => q.id <= maxId && solvedQuestions.includes(q.id)).forEach((q) => {
       const card = document.createElement('div');
       card.className = 'archive-card glass-panel';
       card.innerHTML = `
@@ -420,5 +508,16 @@ const CTFModule = (() => {
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  return { init, isComplete };
+  function getPhase() {
+    return phase;
+  }
+
+  return {
+    init,
+    isComplete,
+    isPhase1Complete,
+    isFullyComplete,
+    startPhase2,
+    getPhase,
+  };
 })();

@@ -1,5 +1,5 @@
 /**
- * CTF Challenge Data — 10 personal missions
+ * CTF Challenge Data — 20 personal missions (Phase 1: 1–10, Phase 2: 11–20)
  *
  * To add AUDIO:  audio: 'assets/audio/ctf/1.mp3',
  */
@@ -113,7 +113,106 @@ const CTF_QUESTIONS = [
     media: [{ type: 'photo', src: 'assets/images/ctf/10.jpeg' }],
     audio: '',
   },
+  {
+    id: 11,
+    question: 'What is my favorite pet?',
+    answer: 'Cat',
+    date: '',
+    message: 'انت اكيد فاكر اليوم دا كنا ساعتها ناويين نروح اليوم دا المعرض و بابا قالي لا و خليها بكره و قعدت اتحايل عليه و قالي مينفعش وانت اتضايقت اوي و كنت قاعد مقموص علشان مش هنروح و كنت مرتب لحاجات بس منفعتش وانا كنت بحاول اسمعك و افكك شويه عاى قد ماانت مكنتش طايق نفسك بس انا سعتها كنت حاسه اني بحبك اوي اوي علشان عايز تخرج معايا بره الجامعه و كدا و انا بحب الفيديو دا اوي مع انك شتمت القطه وانا بحب القطط بس انا بحبك اكتر',
+    media: [{ type: 'video', src: 'assets/video/ctf/11.mp4' }],
+    audio: '',
+  },
+  {
+    id: 12,
+    question: 'what you do in the lectures ?',
+    answer: 'sleep',
+    date: '',
+    message: 'نايم في طول الوقت مشاء الله يعني بس عايزه اقول اني بحب شكلك وانت نايم اوي اوي بحس اني عايزه اجي اغطيك و ابوسك كدا و اخدك في حضني بحبك اوي اويييييييي',
+    media: [
+      { type: 'photo', src: 'assets/images/ctf/12.1.jpeg' },
+      { type: 'photo', src: 'assets/images/ctf/12.2.jpeg' },
+      { type: 'video', src: 'assets/video/ctf/12.3.mp4' },
+    ],
+    audio: '',
+  },
+  {
+    id: 13,
+    question: 'How much you love me ?',
+    answer: 'uncountable infinite',
+    date: '',
+    message: 'طبعا باين قد ايه انت بتحبني و طايقني و مش عايز تقوم تاكلني علقه خالص بس لو انت فاكر ان دا هيخليني اتعلق بيك اكتر فاه عندك حق يعني انا بحبك اوي و لو عملت ايه مش هسيبك خلاص انت بتاعي مفيش هروب هتبقى جوزي خلاص',
+    media: [{ type: 'video', src: 'assets/video/ctf/13.mp4' }],
+    audio: '',
+  },
+  {
+    id: 14,
+    question: 'who usually falls asleep first on the call?',
+    answer: 'youssef',
+    date: '',
+    message: 'هعترف بحاجه انا بحب النسخه دي منك اوي بحبك وانت قليل الادب كدا مع اني كنت بقرف من الولاد اللي بتعمل كدا بس منك انت انا حباها بحبك في كل حلاتك بالذات بقى في اسوء حلاتك بحس اني مهما شوفتك ايه هفضل شايفه ان مفيكش غلطه بردو',
+    media: [{ type: 'video', src: 'assets/video/ctf/14.mp4' }],
+    audio: '',
+  },
+  {
+    id: 15,
+    question: 'which place reminds you of us ?',
+    answer: 'back of N',
+    date: '',
+    message: 'طبعا انا ال love language بتاعتي اني استفزك و اعصبك علشان بحب شكلك وانت متعصب كدا و عايز تقوم تفشفش دماغي بس ساكت علشان بتحبني و مش عايز تزعلني انا بحبك اوي يا يوسف والله و بحب حالاتك كلها اذا كان متعصب او زعلان او مبسوط كل حلاتك كلهاااا بحبها بكل اشكلها علشان انت حلو اوي و تستاهل كل حاجه حلوه في الدنيا والله تستاهل انك تتحب بكل تفاصيلك و تتدلع و تتباسسسس و يتعمل فيك كل حاجه بس هلاص بقى علشان عيب … بحبك',
+    media: [{ type: 'video', src: 'assets/video/ctf/15.mp4' }],
+    audio: '',
+  },
+  {
+    id: 16,
+    question: 'who says i am fine when they are not ?',
+    answer: 'Malak',
+    date: '',
+    message: 'دايما بحس ان ربنا بعتك ليا علشان تساعدني و يبقى ليا حد اعتمد عليه و مقعدش طول الوقت انا اللي اعمل كل حاجه و شايله هم كل حاجه دا ايه علاقته بالفيديو ان انت حتى بتساعد الناس اللي متعرفهاش مش بس انا دايما شاطر و فاهم في كل حاجه و شاطر بجد مش هزار',
+    media: [{ type: 'video', src: 'assets/video/ctf/16.mp4' }],
+    audio: '',
+  },
+  {
+    id: 17,
+    question: "what's my favorite nickname from you?",
+    answer: 'basbosti',
+    date: '',
+    message: 'معرفش ليه بحب الصوره دي اوي مع انها من قريب بس انا دايما بحس وانا بتصور جنبك اني حلوه معرفش ليه بس بحس ان انا عندي حياه كدا يعني انا مبحسش بدا غير لما بتصور معاك انت و بابا بس و كدا كدا انت حلو مش محتاجه اتكلم حتى لو لسه صاحي شكلك بيبقى حلو اوي',
+    media: [
+      { type: 'photo', src: 'assets/images/ctf/17.1.jpeg' },
+      { type: 'photo', src: 'assets/images/ctf/17.2.jpeg' },
+    ],
+    audio: '',
+  },
+  {
+    id: 18,
+    question: 'who always wants more pictures?',
+    answer: 'Malak',
+    date: '',
+    message: 'بحب الفيديو دا اوي علشان بحس قد ايه انت معايا في الحاجت الصعبه زي البروجكت و مش سايبني لوحدي زي ما كله كان بيعمل وانا اللي اروح اخلص كل حاجه لا بقى معايا راجل كدا واقف في ضهري بيشيل عني',
+    media: [{ type: 'video', src: 'assets/video/ctf/18.mp4' }],
+    audio: '',
+  },
+  {
+    id: 19,
+    question: "what's our favorite event in uni date ?",
+    answer: '25/5',
+    date: '2 / 12 / 2025',
+    message: 'صوره دي يوم 2/12/2025 انا سعتها كنت باعته الصوره دي لمريم و كنت بسوطه علشان بعتللي و قعدت تقولي انا هجيلك اقعد معاكي و كدا و سبت صحابك و جيت قعدت معايا كنت مش مصدقه نفسي سعتها و فرحانه اوي و كنت حاسه اني مش عايزه حاجه في الدنيا دي غيرك',
+    media: [{ type: 'photo', src: 'assets/images/ctf/19.jpeg' }],
+    audio: '',
+  },
+  {
+    id: 20,
+    question: 'what is the most word we say to each other?',
+    answer: 'LOVE YOU',
+    date: '',
+    message: 'طبعا عيد ميلاد واحد مش كفايه عليك والله فلازم نحتفل مرتين في السنه ان انت جيت الدنيا و جيت وانت مكتوب جنبك اسمي كدا اننا من نصيب بعض كل سنه وانت طيب ياصغنن يا كل حاجه في حياتي و احلى و اهم حد في حياتي ربنا يخليك و يحفظك ليا ياتوتي بحبك اوي ❤️',
+    media: [{ type: 'video', src: 'assets/video/ctf/20.mp4' }],
+    audio: '',
+  },
 ];
+
+const CTF_PHASE_1_COUNT = 10;
 
 const AUTH_WRONG_QUOTES = [
   'Nice try, Loki.',

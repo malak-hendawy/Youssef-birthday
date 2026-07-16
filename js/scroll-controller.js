@@ -243,9 +243,22 @@ const ScrollController = (() => {
   }
 
   function isCtfComplete() {
+    if (typeof CTFModule !== 'undefined') {
+      return CTFModule.isFullyComplete();
+    }
     const ctf = getCtfProgress();
     const total = typeof CTF_QUESTIONS !== 'undefined' ? CTF_QUESTIONS.length : 20;
-    return ctf.current > total || (ctf.solved && ctf.solved.length >= total);
+    return ctf.current > total || (ctf.solved && ctf.solved.length >= total) || ctf.phase === 'done';
+  }
+
+  function isPhase1Complete() {
+    if (typeof CTFModule !== 'undefined') {
+      return CTFModule.isPhase1Complete();
+    }
+    const ctf = getCtfProgress();
+    const phase1 = typeof CTF_PHASE_1_COUNT !== 'undefined' ? CTF_PHASE_1_COUNT : 10;
+    return ctf.phase === 2 || ctf.phase === 'done' ||
+      (ctf.solved && ctf.solved.filter((id) => id <= phase1).length >= phase1);
   }
 
   function shouldResumeCtf() {
@@ -256,6 +269,12 @@ const ScrollController = (() => {
     const ctf = getCtfProgress();
     const hasProgress = (ctf.solved && ctf.solved.length > 0) || (ctf.current && ctf.current > 1);
 
+    if (ctf.phase === 2) {
+      return saved === STAGES.CTF || hasProgress;
+    }
+
+    if (isPhase1Complete()) return false;
+
     return saved === STAGES.CTF || saved === STAGES.JOURNEY || hasProgress;
   }
 
@@ -263,7 +282,17 @@ const ScrollController = (() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     const authenticated = localStorage.getItem('agent_authenticated') === 'true';
 
-    if (saved === STAGES.FREE || isCtfComplete()) {
+    if (isCtfComplete()) {
+      stage = STAGES.FREE;
+      document.body.dataset.flowStage = STAGES.FREE;
+      document.body.classList.add('flow-complete', 'authenticated', 'final-mission-complete');
+      unlock();
+      revealAllSections();
+      exitCtfStage();
+      return;
+    }
+
+    if (saved === STAGES.FREE || (isPhase1Complete() && saved !== STAGES.CTF)) {
       stage = STAGES.FREE;
       document.body.dataset.flowStage = STAGES.FREE;
       document.body.classList.add('flow-complete', 'authenticated');
@@ -293,7 +322,7 @@ const ScrollController = (() => {
       return;
     }
 
-    if (authenticated && !isCtfComplete()) {
+    if (authenticated && !isPhase1Complete()) {
       localStorage.removeItem('agent_authenticated');
     }
 
@@ -304,7 +333,7 @@ const ScrollController = (() => {
   }
 
   function revealAllSections() {
-    ['welcome', 'auth', 'message', 'ctf', 'timeline', 'vault'].forEach((id) => {
+    ['welcome', 'auth', 'message', 'ctf', 'timeline', 'vault', 'final-message', 'next-year'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         el.classList.remove('hidden-section', 'hidden', 'auth-stage-active', 'message-stage-active', 'ctf-stage-active');
@@ -356,6 +385,7 @@ const ScrollController = (() => {
     enableFreeScroll,
     enterCtfStage,
     exitCtfStage,
+    lockCtfScroll,
     revealAllSections,
     revealPostAuthSections,
     prepareJourneyLayout,

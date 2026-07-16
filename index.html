@@ -296,16 +296,92 @@
 
           <div class="vault-content glass-panel">
             <div class="vault-message">
-              <p>You made it through every storm, every challenge, every locked door.</p>
-              <p>This vault was sealed until your birthday — and now it's yours.</p>
-              <p class="vault-highlight">Replace this message in <code>js/vault.js</code> with your special surprise content, photos, or gifts.</p>
-              <p>Every year, this vault will hold something new. Our story is just beginning.</p>
-              <p class="vault-love">I love you, Youssef. Forever and always.</p>
-              <p class="vault-signature">— Malak ⚡💙</p>
+              <p>The vault is open.</p>
+              <p>Your final mission awaits — ten more memories locked behind the questions only you know.</p>
+              <p class="vault-love">Are you ready, Agent Toti?</p>
             </div>
+
+            <button class="btn btn-primary btn-glow" id="start-final-mission-btn">
+              <span class="btn-text">Start Final Mission</span>
+              <span class="btn-icon"><i class="fas fa-bolt"></i></span>
+              <span class="btn-shine"></span>
+            </button>
+
+            <p class="vault-mission-done hidden" id="vault-mission-done">
+              <i class="fas fa-check-circle"></i> Final mission complete. Scroll down for your message.
+            </p>
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ==================== FINAL MESSAGE (after missions 11–20) ==================== -->
+  <section id="final-message" class="section section-message section-final-message locked-content-section hidden-section" data-section="final-message">
+    <div class="section-header">
+      <span class="section-tag">FINAL TRANSMISSION</span>
+      <h2 class="section-title">The Truth</h2>
+    </div>
+
+    <div class="message-center">
+      <div class="message-letter glass-panel">
+        <div class="letter-header">
+          <i class="fas fa-envelope-open-text"></i>
+          <span id="final-message-greeting">MISSION STATUS: COMPLETE ✅</span>
+        </div>
+        <div class="letter-body" id="final-message-body"></div>
+        <div class="letter-signature" id="final-message-signature"></div>
+      </div>
+
+      <button class="btn btn-primary btn-glow btn-continue hidden" id="final-message-continue-btn">
+        <span class="btn-text">Continue</span>
+        <span class="btn-icon"><i class="fas fa-heart"></i></span>
+        <span class="btn-shine"></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== NEXT YEAR COUNTDOWN ==================== -->
+  <section id="next-year" class="section section-next-year locked-content-section hidden-section" data-section="next-year">
+    <div class="section-header">
+      <span class="section-tag">UNTIL NEXT TIME</span>
+      <h2 class="section-title">See You Soon</h2>
+      <p class="section-desc">Counting down to our next chapter</p>
+    </div>
+
+    <div class="next-year-door glass-panel">
+      <div class="vault-lock-animation">
+        <div class="lock-ring"></div>
+        <div class="lock-ring lock-ring--2"></div>
+        <i class="fas fa-hourglass-half vault-lock-icon"></i>
+      </div>
+
+      <div class="countdown" id="next-year-countdown">
+        <div class="countdown-item">
+          <span class="countdown-value" id="ny-days">00</span>
+          <span class="countdown-label">Days</span>
+        </div>
+        <div class="countdown-separator">:</div>
+        <div class="countdown-item">
+          <span class="countdown-value" id="ny-hours">00</span>
+          <span class="countdown-label">Hours</span>
+        </div>
+        <div class="countdown-separator">:</div>
+        <div class="countdown-item">
+          <span class="countdown-value" id="ny-minutes">00</span>
+          <span class="countdown-label">Minutes</span>
+        </div>
+        <div class="countdown-separator">:</div>
+        <div class="countdown-item">
+          <span class="countdown-value" id="ny-seconds">00</span>
+          <span class="countdown-label">Seconds</span>
+        </div>
+      </div>
+
+      <p class="vault-unlock-date">
+        <i class="fas fa-calendar-alt"></i>
+        Next Chapter: <strong>13 July 2027</strong>
+      </p>
     </div>
   </section>
 

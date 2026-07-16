@@ -56,6 +56,19 @@ function initPersonalMessage() {
   if (signature) {
     signature.textContent = `${PERSONAL_MESSAGE.signature} ${PERSONAL_MESSAGE.signatureEmoji}`;
   }
+
+  initFinalMessageContent();
+}
+
+function initFinalMessageContent() {
+  const greeting = document.getElementById('final-message-greeting');
+  const body = document.getElementById('final-message-body');
+  const signature = document.getElementById('final-message-signature');
+  if (!greeting || typeof FINAL_MESSAGE === 'undefined') return;
+
+  greeting.textContent = FINAL_MESSAGE.greeting;
+  body.innerHTML = FINAL_MESSAGE.paragraphs.map((p) => `<p>${p}</p>`).join('');
+  signature.textContent = `${FINAL_MESSAGE.signature} ${FINAL_MESSAGE.signatureEmoji}`;
 }
 
 function initModules() {
@@ -306,6 +319,82 @@ function onCtfComplete() {
   }, 600);
 }
 
+function startFinalMission() {
+  AudioManager.play('click');
+  CTFModule.startPhase2();
+  ScrollController.enterCtfStage();
+  window.dispatchEvent(new CustomEvent('flow:final-mission-started'));
+}
+
+async function onFinalCtfComplete() {
+  ScrollController.exitCtfStage();
+  AudioManager.releaseCtfMedia();
+  document.body.classList.add('final-mission-complete');
+
+  const finalMessage = document.getElementById('final-message');
+  const continueBtn = document.getElementById('final-message-continue-btn');
+
+  ScrollController.setStage(ScrollController.STAGES.JOURNEY);
+  document.getElementById('message')?.classList.add('hidden');
+  document.getElementById('ctf')?.classList.remove('ctf-stage-active');
+
+  if (finalMessage) {
+    finalMessage.classList.remove('hidden', 'hidden-section');
+    finalMessage.classList.add('revealed', 'message-stage-active');
+    finalMessage.style.display = 'flex';
+    finalMessage.setAttribute('data-lenis-prevent', '');
+    finalMessage.style.opacity = '1';
+
+    gsap.fromTo(finalMessage, { opacity: 0 }, { opacity: 1, duration: 1, ease: 'power2.out' });
+    gsap.fromTo('#final-message .message-center', { y: 30, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 1, delay: 0.2,
+    });
+  }
+
+  await delay(600);
+
+  if (continueBtn) {
+    continueBtn.classList.remove('hidden');
+    continueBtn.disabled = false;
+    gsap.fromTo(continueBtn, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.3 });
+
+    await new Promise((resolve) => {
+      continueBtn.addEventListener('click', () => {
+        AudioManager.play('click');
+        continueBtn.disabled = true;
+        resolve();
+      }, { once: true });
+    });
+  }
+
+  if (finalMessage) {
+    finalMessage.classList.remove('message-stage-active');
+    finalMessage.removeAttribute('data-lenis-prevent');
+  }
+
+  ScrollController.enableFreeScroll();
+  ScrollController.revealAllSections();
+
+  document.getElementById('welcome')?.classList.remove('hidden');
+  document.getElementById('auth')?.classList.remove('hidden', 'auth-stage-active');
+  document.getElementById('message')?.classList.remove('hidden', 'message-stage-active');
+
+  finalMessage?.classList.remove('hidden');
+  finalMessage?.style.removeProperty('display');
+  finalMessage?.style.removeProperty('opacity');
+
+  const nextYear = document.getElementById('next-year');
+  nextYear?.classList.remove('hidden', 'hidden-section');
+  nextYear?.classList.add('revealed');
+
+  if (typeof VaultModule !== 'undefined') VaultModule.updateVaultButtonState();
+
+  setTimeout(async () => {
+    await ScrollController.scrollTo('#next-year', { duration: 2.5 });
+    AudioManager.playBgMusic();
+  }, 400);
+}
+
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -314,4 +403,10 @@ function capitalize(str) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-window.MissionFlow = { onAuthSuccess, onCtfComplete, resumeAuth };
+window.MissionFlow = {
+  onAuthSuccess,
+  onCtfComplete,
+  onFinalCtfComplete,
+  startFinalMission,
+  resumeAuth,
+};

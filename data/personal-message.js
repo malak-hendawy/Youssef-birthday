@@ -23,3 +23,29 @@ const PERSONAL_MESSAGE = {
   signature: 'Malak',
   signatureEmoji: '⚡💙',
 };
+
+/**
+ * Final message — shown after completing missions 11–20
+ */
+const FINAL_MESSAGE = {
+  greeting: 'MISSION STATUS: COMPLETE ✅',
+  paragraphs: [
+    '...',
+    'Or at least that\'s what the system wants you to believe.',
+    'The truth is...',
+    'There was never a final mission.',
+    'There was never a secret code.',
+    'There was never a prize hidden behind all these questions.',
+    '<strong>You</strong> were always the prize.',
+    'Every memory you unlocked...',
+    'Every picture you smiled at...',
+    'Every little moment you remembered...',
+    'That\'s our story.',
+    'And if you\'ve made it this far, it means you\'ve just walked through every chapter that made me fall in love with you all over again.',
+    'So before you continue...',
+    'I just want you to know one thing.',
+    '<strong>I\'m so unbelievably lucky that, out of every timeline, every coincidence, and every possibility... I got you.</strong>',
+  ],
+  signature: 'Malak',
+  signatureEmoji: '⚡💙',
+};

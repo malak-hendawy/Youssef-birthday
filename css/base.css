@@ -77,9 +77,12 @@ body[data-flow-stage="auth"] .site-footer,
 body[data-flow-stage="journey"] #timeline,
 body[data-flow-stage="journey"] #vault,
 body[data-flow-stage="journey"] #ctf,
+body[data-flow-stage="journey"] #next-year,
 body[data-flow-stage="journey"] .site-footer,
 body[data-flow-stage="ctf"] #timeline,
 body[data-flow-stage="ctf"] #vault,
+body[data-flow-stage="ctf"] #final-message,
+body[data-flow-stage="ctf"] #next-year,
 body[data-flow-stage="ctf"] .site-footer {
   display: none !important;
 }
@@ -96,11 +99,17 @@ html.lenis.lenis-stopped body[data-flow-stage="journey"] {
   overflow: visible;
 }
 
-body[data-flow-stage="journey"] #message.message-stage-active {
+body[data-flow-stage="journey"] #message.message-stage-active,
+body[data-flow-stage="journey"] #final-message.message-stage-active {
   display: flex !important;
   opacity: 1 !important;
   visibility: visible !important;
   pointer-events: auto !important;
+}
+
+body:not(.final-mission-complete) #final-message,
+body:not(.final-mission-complete) #next-year {
+  display: none !important;
 }
 
 body.flow-complete #welcome,
@@ -110,6 +119,14 @@ body.flow-complete #ctf,
 body.flow-complete #timeline,
 body.flow-complete #vault,
 body.flow-complete .site-footer {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+body.final-mission-complete #final-message,
+body.final-mission-complete #next-year {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;

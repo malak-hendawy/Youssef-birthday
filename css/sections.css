@@ -1390,7 +1390,11 @@ body[data-flow-stage="ctf"] .site-footer {
 
 .vault-content {
   padding: 2.5rem;
-  text-align: left;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
 }
 
 .vault-message p {
@@ -1416,4 +1420,43 @@ body[data-flow-stage="ctf"] .site-footer {
   text-align: right;
   color: var(--color-electric) !important;
   font-family: var(--font-display);
+}
+
+.vault-content .vault-message {
+  text-align: center;
+  width: 100%;
+}
+
+#start-final-mission-btn {
+  margin-top: 0.5rem;
+}
+
+.vault-mission-done {
+  font-family: var(--font-display);
+  color: #33ff66;
+  letter-spacing: 0.05em;
+}
+
+.vault-mission-done i {
+  margin-right: 0.4rem;
+}
+
+.section-final-message .letter-body strong {
+  color: var(--color-gold);
+  font-weight: 600;
+}
+
+.section-next-year {
+  background: linear-gradient(180deg, var(--color-black), var(--color-navy) 40%, var(--color-black));
+}
+
+.next-year-door {
+  width: 100%;
+  max-width: min(560px, 92vw);
+  padding: clamp(2rem, 5vw, 3rem);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
 }
