@@ -133,6 +133,11 @@ body.final-mission-complete #next-year {
   pointer-events: auto !important;
 }
 
+/* After all missions: hide vault unlocked UI — countdown is at the end instead */
+body.final-mission-complete #vault {
+  display: none !important;
+}
+
 body.flow-complete #auth.auth-overlay {
   position: relative;
   inset: auto;

@@ -375,19 +375,29 @@ async function onFinalCtfComplete() {
   ScrollController.enableFreeScroll();
   ScrollController.revealAllSections();
 
+  document.body.classList.add('final-mission-complete');
+
   document.getElementById('welcome')?.classList.remove('hidden');
   document.getElementById('auth')?.classList.remove('hidden', 'auth-stage-active');
   document.getElementById('message')?.classList.remove('hidden', 'message-stage-active');
 
-  finalMessage?.classList.remove('hidden');
+  finalMessage?.classList.remove('hidden', 'hidden-section');
   finalMessage?.style.removeProperty('display');
   finalMessage?.style.removeProperty('opacity');
 
   const nextYear = document.getElementById('next-year');
   nextYear?.classList.remove('hidden', 'hidden-section');
   nextYear?.classList.add('revealed');
+  nextYear?.style.removeProperty('display');
+  nextYear?.style.removeProperty('opacity');
 
-  if (typeof VaultModule !== 'undefined') VaultModule.updateVaultButtonState();
+  const vault = document.getElementById('vault');
+  vault?.classList.add('hidden');
+
+  if (typeof VaultModule !== 'undefined') {
+    VaultModule.updateVaultButtonState();
+    VaultModule.startNextYearCountdown?.();
+  }
 
   setTimeout(async () => {
     await ScrollController.scrollTo('#next-year', { duration: 2.5 });

@@ -53,6 +53,8 @@ const VaultModule = (() => {
     const target = SITE_CONFIG.nextYearCountdownDate;
     if (!target) return;
 
+    if (nextYearInterval) clearInterval(nextYearInterval);
+
     function update() {
       const now = new Date();
       const diff = target - now;
@@ -87,6 +89,8 @@ const VaultModule = (() => {
   }
 
   function revealVault() {
+    if (typeof CTFModule !== 'undefined' && CTFModule.isFullyComplete()) return;
+
     const locked = document.getElementById('vault-locked');
     const unlocked = document.getElementById('vault-unlocked');
 
@@ -114,6 +118,7 @@ const VaultModule = (() => {
     if (typeof CTFModule !== 'undefined' && CTFModule.isFullyComplete()) {
       startBtn.classList.add('hidden');
       if (doneNote) doneNote.classList.remove('hidden');
+      document.getElementById('vault')?.classList.add('hidden');
     } else if (typeof CTFModule !== 'undefined' && CTFModule.getPhase() === 2) {
       startBtn.querySelector('.btn-text').textContent = 'Continue Final Mission';
       startBtn.classList.remove('hidden');
@@ -136,5 +141,5 @@ const VaultModule = (() => {
     updateVaultButtonState();
   }
 
-  return { init, updateVaultButtonState, revealVault };
+  return { init, updateVaultButtonState, revealVault, startNextYearCountdown };
 })();

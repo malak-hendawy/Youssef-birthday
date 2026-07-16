@@ -333,7 +333,12 @@ const ScrollController = (() => {
   }
 
   function revealAllSections() {
-    ['welcome', 'auth', 'message', 'ctf', 'timeline', 'vault', 'final-message', 'next-year'].forEach((id) => {
+    const fullyDone = typeof CTFModule !== 'undefined' && CTFModule.isFullyComplete();
+    const sectionIds = fullyDone
+      ? ['welcome', 'auth', 'message', 'ctf', 'timeline', 'final-message', 'next-year']
+      : ['welcome', 'auth', 'message', 'ctf', 'timeline', 'vault'];
+
+    sectionIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
         el.classList.remove('hidden-section', 'hidden', 'auth-stage-active', 'message-stage-active', 'ctf-stage-active');
@@ -343,6 +348,13 @@ const ScrollController = (() => {
         el.removeAttribute('data-lenis-prevent');
       }
     });
+
+    if (fullyDone) {
+      document.body.classList.add('final-mission-complete');
+      document.getElementById('vault')?.classList.add('hidden');
+      if (typeof VaultModule !== 'undefined') VaultModule.startNextYearCountdown();
+    }
+
     document.querySelector('.site-footer')?.classList.add('revealed');
     document.getElementById('locked-overlay')?.classList.add('hidden');
   }
