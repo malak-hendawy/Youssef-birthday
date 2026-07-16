@@ -6,7 +6,7 @@ const SITE_CONFIG = {
   senderName: 'Malak',
   agentNickname: 'toti',
   authQuestion: 'What agent does Malak call Youssef?',
-  vaultUnlockDate: new Date('2026-07-17T00:00:00'),
+  vaultUnlockDate: new Date('2026-07-16T00:00:00'),
   nextYearCountdownDate: new Date('2027-07-13T00:00:00'),
   personalMessage: {
     photo: 'assets/images/malak.jpg',
