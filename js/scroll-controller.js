@@ -271,18 +271,22 @@ const ScrollController = (() => {
   }
 
   function isCtfComplete() {
+    if (typeof CTFModule !== 'undefined') {
+      return CTFModule.isFullyComplete();
+    }
     const ctf = getCtfProgress();
     const total = typeof CTF_QUESTIONS !== 'undefined' ? CTF_QUESTIONS.length : 20;
-    if (ctf.phase === 'done') return true;
-    return ctf.current > total || (ctf.solved && ctf.solved.length >= total);
+    return ctf.current > total || (ctf.solved && ctf.solved.length >= total) || ctf.phase === 'done';
   }
 
   function isPhase1Complete() {
+    if (typeof CTFModule !== 'undefined') {
+      return CTFModule.isPhase1Complete();
+    }
     const ctf = getCtfProgress();
     const phase1 = typeof CTF_PHASE_1_COUNT !== 'undefined' ? CTF_PHASE_1_COUNT : 10;
-    if (ctf.phase === 2 || ctf.phase === 'done') return true;
-    return (ctf.solved && ctf.solved.filter((id) => id <= phase1).length >= phase1) ||
-      (ctf.current && ctf.current > phase1);
+    return ctf.phase === 2 || ctf.phase === 'done' ||
+      (ctf.solved && ctf.solved.filter((id) => id <= phase1).length >= phase1);
   }
 
   function shouldResumeCtf() {
@@ -357,12 +361,7 @@ const ScrollController = (() => {
   }
 
   function revealAllSections() {
-    const fullyDone = isCtfComplete();
-
-    if (fullyDone) {
-      document.body.classList.add('final-mission-complete', 'flow-complete', 'authenticated');
-    }
-
+    const fullyDone = typeof CTFModule !== 'undefined' && CTFModule.isFullyComplete();
     const sectionIds = fullyDone
       ? ['welcome', 'auth', 'message', 'ctf', 'timeline', 'final-message', 'next-year']
       : ['welcome', 'auth', 'message', 'ctf', 'timeline', 'vault'];
@@ -372,18 +371,15 @@ const ScrollController = (() => {
       if (el) {
         el.classList.remove('hidden-section', 'hidden', 'auth-stage-active', 'message-stage-active', 'ctf-stage-active');
         el.classList.add('revealed');
-        el.style.display = 'flex';
-        el.style.opacity = '1';
-        el.style.visibility = 'visible';
-        el.style.pointerEvents = 'auto';
+        el.style.display = '';
+        el.style.removeProperty('opacity');
         el.removeAttribute('data-lenis-prevent');
       }
     });
 
     if (fullyDone) {
+      document.body.classList.add('final-mission-complete');
       document.getElementById('vault')?.classList.add('hidden');
-      document.getElementById('vault')?.style.setProperty('display', 'none', 'important');
-      document.getElementById('final-message-continue-btn')?.classList.remove('hidden');
       if (typeof VaultModule !== 'undefined') VaultModule.startNextYearCountdown();
     }
 

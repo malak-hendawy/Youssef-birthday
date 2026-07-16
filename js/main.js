@@ -340,56 +340,80 @@ function startFinalMission() {
 async function onFinalCtfComplete() {
   ScrollController.exitCtfStage();
   AudioManager.releaseCtfMedia();
-
-  document.body.classList.add('final-mission-complete', 'flow-complete', 'authenticated');
+  document.body.classList.add('final-mission-complete');
 
   const finalMessage = document.getElementById('final-message');
   const continueBtn = document.getElementById('final-message-continue-btn');
-  const nextYear = document.getElementById('next-year');
 
-  // Unlock the whole site immediately so every section can appear
-  ScrollController.enableFreeScroll();
-  ScrollController.revealAllSections();
+  ScrollController.setStage(ScrollController.STAGES.JOURNEY);
+  document.getElementById('message')?.classList.add('hidden');
+  document.getElementById('ctf')?.classList.remove('ctf-stage-active');
 
-  document.getElementById('welcome')?.classList.remove('hidden');
-  document.getElementById('auth')?.classList.remove('hidden', 'auth-stage-active');
-  document.getElementById('message')?.classList.remove('hidden', 'message-stage-active');
-  document.getElementById('ctf')?.classList.remove('hidden', 'ctf-stage-active');
-  document.getElementById('timeline')?.classList.remove('hidden');
+  if (finalMessage) {
+    finalMessage.classList.remove('hidden', 'hidden-section');
+    finalMessage.classList.add('revealed', 'message-stage-active');
+    finalMessage.style.display = 'flex';
+    finalMessage.setAttribute('data-lenis-prevent', '');
+    finalMessage.style.opacity = '1';
 
-  // Vault is replaced by the 2027 countdown after everything is done
-  document.getElementById('vault')?.classList.add('hidden');
+    gsap.fromTo(finalMessage, { opacity: 0 }, { opacity: 1, duration: 1, ease: 'power2.out' });
+    gsap.fromTo('#final-message .message-center', { y: 30, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 1, delay: 0.2,
+    });
+  }
 
-  // Force truth message + countdown visible at the end
-  [finalMessage, nextYear].forEach((el) => {
-    if (!el) return;
-    el.classList.remove('hidden', 'hidden-section');
-    el.classList.add('revealed');
-    el.style.display = 'flex';
-    el.style.opacity = '1';
-    el.style.visibility = 'visible';
-    el.style.pointerEvents = 'auto';
-  });
+  await delay(600);
 
   if (continueBtn) {
     continueBtn.classList.remove('hidden');
     continueBtn.disabled = false;
-    continueBtn.onclick = async () => {
-      AudioManager.play('click');
-      continueBtn.disabled = true;
-      await ScrollController.scrollTo('#next-year', { duration: 2 });
-    };
+    gsap.fromTo(continueBtn, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.6, delay: 0.3 });
+
+    await new Promise((resolve) => {
+      continueBtn.addEventListener('click', () => {
+        AudioManager.play('click');
+        continueBtn.disabled = true;
+        resolve();
+      }, { once: true });
+    });
   }
+
+  if (finalMessage) {
+    finalMessage.classList.remove('message-stage-active');
+    finalMessage.removeAttribute('data-lenis-prevent');
+  }
+
+  ScrollController.enableFreeScroll();
+  ScrollController.revealAllSections();
+
+  document.body.classList.add('final-mission-complete');
+
+  document.getElementById('welcome')?.classList.remove('hidden');
+  document.getElementById('auth')?.classList.remove('hidden', 'auth-stage-active');
+  document.getElementById('message')?.classList.remove('hidden', 'message-stage-active');
+
+  finalMessage?.classList.remove('hidden', 'hidden-section');
+  finalMessage?.style.removeProperty('display');
+  finalMessage?.style.removeProperty('opacity');
+
+  const nextYear = document.getElementById('next-year');
+  nextYear?.classList.remove('hidden', 'hidden-section');
+  nextYear?.classList.add('revealed');
+  nextYear?.style.removeProperty('display');
+  nextYear?.style.removeProperty('opacity');
+
+  const vault = document.getElementById('vault');
+  vault?.classList.add('hidden');
 
   if (typeof VaultModule !== 'undefined') {
     VaultModule.updateVaultButtonState();
-    VaultModule.startNextYearCountdown();
+    VaultModule.startNextYearCountdown?.();
   }
 
   setTimeout(async () => {
-    await ScrollController.scrollTo('#final-message', { duration: 2 });
+    await ScrollController.scrollTo('#next-year', { duration: 2.5 });
     AudioManager.playBgMusic();
-  }, 500);
+  }, 400);
 }
 
 function delay(ms) {

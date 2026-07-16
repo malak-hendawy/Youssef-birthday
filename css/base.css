@@ -126,30 +126,16 @@ body.flow-complete .site-footer {
 }
 
 body.final-mission-complete #final-message,
-body.final-mission-complete #next-year,
-body.flow-complete.final-mission-complete #final-message,
-body.flow-complete.final-mission-complete #next-year {
+body.final-mission-complete #next-year {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
   pointer-events: auto !important;
-  position: relative !important;
-  inset: auto !important;
-  height: auto !important;
-  min-height: 100vh;
-  min-height: 100dvh;
-  z-index: auto !important;
-  overflow: visible !important;
 }
 
 /* After all missions: hide vault unlocked UI — countdown is at the end instead */
-body.final-mission-complete #vault,
-body.flow-complete.final-mission-complete #vault {
+body.final-mission-complete #vault {
   display: none !important;
-}
-
-body.final-mission-complete #final-message-continue-btn {
-  display: inline-flex !important;
 }
 
 body.flow-complete #auth.auth-overlay {
