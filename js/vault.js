@@ -95,19 +95,16 @@ const VaultModule = (() => {
     const unlocked = document.getElementById('vault-unlocked');
 
     if (!locked || !unlocked) return;
-    if (locked.classList.contains('hidden')) return;
+    if (!unlocked.classList.contains('hidden') && locked.classList.contains('hidden')) {
+      updateVaultButtonState();
+      return;
+    }
 
     locked.classList.add('hidden');
     unlocked.classList.remove('hidden');
     unlocked.classList.add('vault-unlock-anim');
 
-    AudioManager.play('unlock');
-    LightningFX.successBurst();
     updateVaultButtonState();
-
-    gsap.from('.vault-reveal > *', {
-      opacity: 0, y: 30, duration: 0.8, stagger: 0.2, ease: 'power3.out',
-    });
   }
 
   function updateVaultButtonState() {

@@ -85,6 +85,17 @@ function initModules() {
 function initMissionFlow() {
   if (ScrollController.isFree()) {
     AudioManager.playBgMusic();
+
+    // Land at the vault so he can press Start Final Mission
+    if (typeof CTFModule !== 'undefined' && !CTFModule.isFullyComplete()) {
+      setTimeout(async () => {
+        if (typeof VaultModule !== 'undefined') {
+          VaultModule.revealVault();
+          VaultModule.updateVaultButtonState();
+        }
+        await ScrollController.scrollTo('#vault', { duration: 1.8 });
+      }, 700);
+    }
     return;
   }
 

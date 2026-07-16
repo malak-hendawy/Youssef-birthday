@@ -21,7 +21,35 @@ const ScrollController = (() => {
     lenis = lenisInstance;
     preventManualScroll();
     bindWelcomeScrollClamp();
+    seedPhase1ResumeState();
     restoreStage();
+  }
+
+  /**
+   * He already finished missions 1–10 on 13/7.
+   * On open: skip intro/auth/first CTF and land at free scroll + vault button.
+   * Does not overwrite final-mission progress (phase 2 / done).
+   */
+  function seedPhase1ResumeState() {
+    const ctf = getCtfProgress();
+    const phase1End = typeof CTF_PHASE_1_COUNT !== 'undefined' ? CTF_PHASE_1_COUNT : 10;
+
+    if (ctf.phase === 'done') return;
+    if (ctf.phase === 2) return;
+    if (ctf.solved && ctf.solved.length >= (typeof CTF_QUESTIONS !== 'undefined' ? CTF_QUESTIONS.length : 20)) return;
+
+    const phase1Ids = Array.from({ length: phase1End }, (_, i) => i + 1);
+    const existing = Array.isArray(ctf.solved) ? ctf.solved : [];
+    const phase2Solved = existing.filter((id) => id > phase1End);
+    const solved = [...new Set([...phase1Ids, ...phase2Solved])].sort((a, b) => a - b);
+
+    localStorage.setItem('ctf_progress', JSON.stringify({
+      current: phase1End + 1,
+      solved,
+      phase: 1,
+    }));
+    localStorage.setItem('agent_authenticated', 'true');
+    localStorage.setItem(STORAGE_KEY, STAGES.FREE);
   }
 
   function getWelcomeMaxScroll() {
