@@ -1,5 +1,5 @@
 /**
- * Main Application Entry Point — gated mission flow
+ * Main Application Entry Point — auth → years hub → year chapters
  */
 document.addEventListener('DOMContentLoaded', () => {
   initLenis();
@@ -77,6 +77,7 @@ function initModules() {
   AudioManager.init();
   AuthModule.init();
   CTFModule.init();
+  YearsHub.init();
   TimelineModule.init();
   VaultModule.init();
   Animations.init();
@@ -85,17 +86,13 @@ function initModules() {
 function initMissionFlow() {
   if (ScrollController.isFree()) {
     AudioManager.playBgMusic();
+    document.getElementById('welcome')?.classList.add('hidden');
+    document.getElementById('auth')?.classList.add('hidden');
+    ScrollController.revealHub();
 
-    // Land at the vault so he can press Start Final Mission
-    if (typeof CTFModule !== 'undefined' && !CTFModule.isFullyComplete()) {
-      setTimeout(async () => {
-        if (typeof VaultModule !== 'undefined') {
-          VaultModule.revealVault();
-          VaultModule.updateVaultButtonState();
-        }
-        await ScrollController.scrollTo('#vault', { duration: 1.8 });
-      }, 700);
-    }
+    setTimeout(() => {
+      ScrollController.scrollTo('#years-hub', { duration: 1.4 });
+    }, 400);
     return;
   }
 
@@ -230,6 +227,7 @@ function resumeAuth() {
   revealAuth();
 }
 
+/** After auth → years hub (tabs + lifetime timeline + countdown) */
 function onAuthSuccess() {
   const auth = document.getElementById('auth');
 
@@ -241,12 +239,30 @@ function onAuthSuccess() {
     onComplete: () => {
       auth.classList.remove('auth-stage-active');
       auth.classList.add('hidden');
-      journeyToCtf();
+      enterYearsHub();
     },
   });
 }
 
+async function enterYearsHub() {
+  document.body.classList.add('authenticated', 'final-mission-complete');
+  ScrollController.enableFreeScroll();
+  ScrollController.revealHub();
+
+  document.getElementById('welcome')?.classList.add('hidden');
+
+  const hub = document.getElementById('years-hub');
+  if (hub) {
+    gsap.fromTo(hub, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1, ease: 'power2.out' });
+  }
+
+  await delay(400);
+  await ScrollController.scrollTo('#years-hub', { duration: 1.4 });
+  AudioManager.playBgMusic();
+}
+
 async function journeyToCtf() {
+  YearsHub.openYear(2026, { scroll: false, silent: true });
   ScrollController.setStage(ScrollController.STAGES.JOURNEY);
   ScrollController.revealPostAuthSections();
   ScrollController.prepareJourneyLayout();
@@ -305,23 +321,6 @@ function onCtfComplete() {
 
   AudioManager.releaseCtfMedia();
 
-  const welcome = document.getElementById('welcome');
-  const auth = document.getElementById('auth');
-  const message = document.getElementById('message');
-
-  welcome?.classList.remove('hidden');
-  welcome?.style.removeProperty('display');
-  welcome?.style.removeProperty('opacity');
-
-  auth?.classList.remove('hidden', 'auth-stage-active');
-  auth?.style.removeProperty('display');
-  auth?.style.removeProperty('opacity');
-
-  message?.classList.remove('hidden', 'message-stage-active');
-  message?.removeAttribute('data-lenis-prevent');
-  message?.style.removeProperty('display');
-  message?.style.removeProperty('opacity');
-
   document.getElementById('message-continue-btn')?.classList.add('hidden');
 
   setTimeout(async () => {
@@ -332,6 +331,7 @@ function onCtfComplete() {
 
 function startFinalMission() {
   AudioManager.play('click');
+  YearsHub.openYear(2026, { scroll: false, silent: true });
   CTFModule.startPhase2();
   ScrollController.enterCtfStage();
   window.dispatchEvent(new CustomEvent('flow:final-mission-started'));
@@ -341,6 +341,8 @@ async function onFinalCtfComplete() {
   ScrollController.exitCtfStage();
   AudioManager.releaseCtfMedia();
   document.body.classList.add('final-mission-complete');
+
+  YearsHub.openYear(2026, { scroll: false, silent: true });
 
   const finalMessage = document.getElementById('final-message');
   const continueBtn = document.getElementById('final-message-continue-btn');
@@ -385,25 +387,13 @@ async function onFinalCtfComplete() {
 
   ScrollController.enableFreeScroll();
   ScrollController.revealAllSections();
-
   document.body.classList.add('final-mission-complete');
-
-  document.getElementById('welcome')?.classList.remove('hidden');
-  document.getElementById('auth')?.classList.remove('hidden', 'auth-stage-active');
-  document.getElementById('message')?.classList.remove('hidden', 'message-stage-active');
 
   finalMessage?.classList.remove('hidden', 'hidden-section');
   finalMessage?.style.removeProperty('display');
   finalMessage?.style.removeProperty('opacity');
 
-  const nextYear = document.getElementById('next-year');
-  nextYear?.classList.remove('hidden', 'hidden-section');
-  nextYear?.classList.add('revealed');
-  nextYear?.style.removeProperty('display');
-  nextYear?.style.removeProperty('opacity');
-
-  const vault = document.getElementById('vault');
-  vault?.classList.add('hidden');
+  document.getElementById('vault')?.classList.add('hidden');
 
   if (typeof VaultModule !== 'undefined') {
     VaultModule.updateVaultButtonState();
@@ -411,7 +401,8 @@ async function onFinalCtfComplete() {
   }
 
   setTimeout(async () => {
-    await ScrollController.scrollTo('#next-year', { duration: 2.5 });
+    YearsHub.closeYear();
+    await ScrollController.scrollTo('#next-year', { duration: 2.2 });
     AudioManager.playBgMusic();
   }, 400);
 }
@@ -430,4 +421,6 @@ window.MissionFlow = {
   onFinalCtfComplete,
   startFinalMission,
   resumeAuth,
+  enterYearsHub,
+  journeyToCtf,
 };

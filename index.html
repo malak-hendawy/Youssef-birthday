@@ -172,177 +172,204 @@
     </div>
   </div>
 
-  <!-- ==================== SECTION 4: PERSONAL MESSAGE ==================== -->
-  <section id="message" class="section section-message locked-content-section" data-section="message">
+  <!-- ==================== YEARS HUB (post-auth home) ==================== -->
+  <section id="years-hub" class="section section-years-hub locked-content-section" data-section="years-hub">
     <div class="section-header">
-      <span class="section-tag">CLASSIFIED TRANSMISSION</span>
-      <h2 class="section-title">A Message For You</h2>
+      <span class="section-tag">BIRTHDAY CHAPTERS</span>
+      <h2 class="section-title">Our Years Together</h2>
+      <p class="section-desc">Open a year to relive the memories, missions, and surprises</p>
     </div>
 
-    <div class="message-center">
-      <div class="message-letter glass-panel">
-        <div class="letter-header">
-          <i class="fas fa-envelope-open-text"></i>
-          <span id="message-greeting">Hey, Agent Toti. ❤️</span>
-        </div>
-        <div class="letter-body" id="message-body"></div>
-        <div class="letter-signature" id="message-signature"></div>
-      </div>
+    <div class="year-tabs" id="year-tabs" role="tablist" aria-label="Birthday years">
+      <!-- Year tabs rendered by JS — add new years in config.js -->
+    </div>
 
-      <button class="btn btn-primary btn-glow btn-continue hidden" id="message-continue-btn">
-        <span class="btn-text">Continue to Missions</span>
-        <span class="btn-icon"><i class="fas fa-bolt"></i></span>
-        <span class="btn-shine"></span>
+    <p class="years-hub-hint" id="years-hub-hint">
+      <i class="fas fa-hand-pointer"></i>
+      Press <strong>2026</strong> to open this year's full mission
+    </p>
+  </section>
+
+  <!-- ==================== YEAR 2026 — full mission (memories + questions) ==================== -->
+  <div id="year-2026" class="year-chapter locked-content-section" data-year="2026" hidden>
+    <div class="year-chapter-bar">
+      <button type="button" class="btn btn-terminal" id="close-year-btn">
+        <i class="fas fa-arrow-left"></i> Back to Years
       </button>
-    </div>
-  </section>
-
-  <!-- ==================== SECTION 5: CTF CHALLENGE ==================== -->
-  <section id="ctf" class="section section-ctf locked-content-section" data-section="ctf">
-    <div class="section-header">
-      <span class="section-tag">MISSION CHALLENGES</span>
-      <h2 class="section-title">Agent Trials</h2>
-      <p class="section-desc">Complete all 10 missions to unlock the full archive</p>
+      <span class="year-chapter-label"><i class="fas fa-bolt"></i> Birthday Mission 2026</span>
     </div>
 
-    <div class="ctf-progress">
-      <div class="ctf-progress-bar">
-        <div class="ctf-progress-fill" id="ctf-progress-fill"></div>
+    <!-- SECTION: PERSONAL MESSAGE -->
+    <section id="message" class="section section-message" data-section="message">
+      <div class="section-header">
+        <span class="section-tag">CLASSIFIED TRANSMISSION</span>
+        <h2 class="section-title">A Message For You</h2>
       </div>
-      <span class="ctf-progress-text" id="ctf-progress-text">Mission 0 / 10</span>
-    </div>
 
-    <div class="ctf-container" id="ctf-container">
-      <!-- Challenge cards rendered by JS -->
-    </div>
+      <div class="message-center">
+        <div class="message-letter glass-panel">
+          <div class="letter-header">
+            <i class="fas fa-envelope-open-text"></i>
+            <span id="message-greeting">Hey, Agent Toti. ❤️</span>
+          </div>
+          <div class="letter-body" id="message-body"></div>
+          <div class="letter-signature" id="message-signature"></div>
+        </div>
 
-    <div class="ctf-archive hidden" id="ctf-archive">
-      <h3 class="archive-title">
-        <i class="fas fa-archive"></i> Mission Archive — All Challenges Solved
-      </h3>
-      <div class="archive-grid" id="archive-grid"></div>
-    </div>
-  </section>
+        <button class="btn btn-primary btn-glow btn-continue hidden" id="message-continue-btn">
+          <span class="btn-text">Continue to Missions</span>
+          <span class="btn-icon"><i class="fas fa-bolt"></i></span>
+          <span class="btn-shine"></span>
+        </button>
+      </div>
+    </section>
 
-  <!-- ==================== SECTION 6: TIMELINE ==================== -->
+    <!-- SECTION: CTF CHALLENGE -->
+    <section id="ctf" class="section section-ctf" data-section="ctf">
+      <div class="section-header">
+        <span class="section-tag">MISSION CHALLENGES</span>
+        <h2 class="section-title">Agent Trials</h2>
+        <p class="section-desc">Complete all 10 missions to unlock the full archive</p>
+      </div>
+
+      <div class="ctf-progress">
+        <div class="ctf-progress-bar">
+          <div class="ctf-progress-fill" id="ctf-progress-fill"></div>
+        </div>
+        <span class="ctf-progress-text" id="ctf-progress-text">Mission 0 / 10</span>
+      </div>
+
+      <div class="ctf-container" id="ctf-container">
+        <!-- Challenge cards rendered by JS -->
+      </div>
+
+      <div class="ctf-archive hidden" id="ctf-archive">
+        <h3 class="archive-title">
+          <i class="fas fa-archive"></i> Mission Archive — All Challenges Solved
+        </h3>
+        <div class="archive-grid" id="archive-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION: VAULT -->
+    <section id="vault" class="section section-vault" data-section="vault">
+      <div class="vault-container" id="vault-container">
+        <div class="vault-locked" id="vault-locked">
+          <div class="vault-door">
+            <div class="vault-lock-animation">
+              <div class="lock-ring"></div>
+              <div class="lock-ring lock-ring--2"></div>
+              <i class="fas fa-lock vault-lock-icon"></i>
+            </div>
+            <h2 class="vault-title">LOCKED</h2>
+            <p class="vault-teaser">Something extraordinary awaits beyond this vault...</p>
+
+            <div class="countdown" id="countdown">
+              <div class="countdown-item">
+                <span class="countdown-value" id="cd-days">00</span>
+                <span class="countdown-label">Days</span>
+              </div>
+              <div class="countdown-separator">:</div>
+              <div class="countdown-item">
+                <span class="countdown-value" id="cd-hours">00</span>
+                <span class="countdown-label">Hours</span>
+              </div>
+              <div class="countdown-separator">:</div>
+              <div class="countdown-item">
+                <span class="countdown-value" id="cd-minutes">00</span>
+                <span class="countdown-label">Minutes</span>
+              </div>
+              <div class="countdown-separator">:</div>
+              <div class="countdown-item">
+                <span class="countdown-value" id="cd-seconds">00</span>
+                <span class="countdown-label">Seconds</span>
+              </div>
+            </div>
+
+            <p class="vault-unlock-date">
+              <i class="fas fa-calendar-alt"></i>
+              Unlock Date: <strong>16 July 2026</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="vault-unlocked hidden" id="vault-unlocked">
+          <div class="vault-reveal">
+            <div class="vault-burst"></div>
+            <h2 class="vault-reveal-title">
+              <i class="fas fa-bolt"></i> VAULT UNLOCKED
+            </h2>
+            <p class="vault-reveal-subtitle">Happy Birthday, Agent Toti</p>
+
+            <div class="vault-content glass-panel">
+              <div class="vault-message">
+                <p>The vault is open.</p>
+                <p>Your final mission awaits — ten more memories locked behind the questions only you know.</p>
+                <p class="vault-love">Are you ready, Agent Toti?</p>
+              </div>
+
+              <button class="btn btn-primary btn-glow" id="start-final-mission-btn">
+                <span class="btn-text">Start Final Mission</span>
+                <span class="btn-icon"><i class="fas fa-bolt"></i></span>
+                <span class="btn-shine"></span>
+              </button>
+
+              <p class="vault-mission-done hidden" id="vault-mission-done">
+                <i class="fas fa-check-circle"></i> Final mission complete. Scroll down for your message.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL MESSAGE -->
+    <section id="final-message" class="section section-message section-final-message" data-section="final-message">
+      <div class="section-header">
+        <span class="section-tag">FINAL TRANSMISSION</span>
+        <h2 class="section-title">The Truth</h2>
+      </div>
+
+      <div class="message-center">
+        <div class="message-letter glass-panel">
+          <div class="letter-header">
+            <i class="fas fa-envelope-open-text"></i>
+            <span id="final-message-greeting">MISSION STATUS: COMPLETE ✅</span>
+          </div>
+          <div class="letter-body" id="final-message-body"></div>
+          <div class="letter-signature" id="final-message-signature"></div>
+        </div>
+
+        <button class="btn btn-primary btn-glow btn-continue hidden" id="final-message-continue-btn">
+          <span class="btn-text">Continue</span>
+          <span class="btn-icon"><i class="fas fa-heart"></i></span>
+          <span class="btn-shine"></span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== LIFETIME TIMELINE (under year tabs) ==================== -->
   <section id="timeline" class="section section-timeline locked-content-section" data-section="timeline">
     <div class="section-header">
-      <span class="section-tag">OUR FUTURE</span>
+      <span class="section-tag">FOREVER WITH YOU</span>
       <h2 class="section-title">Timeline of Us</h2>
+      <p class="section-desc">From this birthday to every one after — I'm staying for life</p>
     </div>
 
     <div class="timeline-wrapper">
       <div class="timeline-track" id="timeline-track">
-        <!-- Timeline items rendered by JS -->
+        <!-- Timeline items rendered by JS (2026 → 2100) -->
       </div>
       <div class="timeline-scroll-hint">
         <i class="fas fa-arrows-left-right"></i>
-        <span>Swipe to explore</span>
+        <span>Swipe through our lifetime</span>
       </div>
     </div>
   </section>
 
-  <!-- ==================== SECTION 7: VAULT ==================== -->
-  <section id="vault" class="section section-vault locked-content-section" data-section="vault">
-    <div class="vault-container" id="vault-container">
-      <!-- Locked State -->
-      <div class="vault-locked" id="vault-locked">
-        <div class="vault-door">
-          <div class="vault-lock-animation">
-            <div class="lock-ring"></div>
-            <div class="lock-ring lock-ring--2"></div>
-            <i class="fas fa-lock vault-lock-icon"></i>
-          </div>
-          <h2 class="vault-title">LOCKED</h2>
-          <p class="vault-teaser">Something extraordinary awaits beyond this vault...</p>
-
-          <div class="countdown" id="countdown">
-            <div class="countdown-item">
-              <span class="countdown-value" id="cd-days">00</span>
-              <span class="countdown-label">Days</span>
-            </div>
-            <div class="countdown-separator">:</div>
-            <div class="countdown-item">
-              <span class="countdown-value" id="cd-hours">00</span>
-              <span class="countdown-label">Hours</span>
-            </div>
-            <div class="countdown-separator">:</div>
-            <div class="countdown-item">
-              <span class="countdown-value" id="cd-minutes">00</span>
-              <span class="countdown-label">Minutes</span>
-            </div>
-            <div class="countdown-separator">:</div>
-            <div class="countdown-item">
-              <span class="countdown-value" id="cd-seconds">00</span>
-              <span class="countdown-label">Seconds</span>
-            </div>
-          </div>
-
-          <p class="vault-unlock-date">
-            <i class="fas fa-calendar-alt"></i>
-            Unlock Date: <strong>16 July 2026</strong>
-          </p>
-        </div>
-      </div>
-
-      <!-- Unlocked State -->
-      <div class="vault-unlocked hidden" id="vault-unlocked">
-        <div class="vault-reveal">
-          <div class="vault-burst"></div>
-          <h2 class="vault-reveal-title">
-            <i class="fas fa-bolt"></i> VAULT UNLOCKED
-          </h2>
-          <p class="vault-reveal-subtitle">Happy Birthday, Agent Toti</p>
-
-          <div class="vault-content glass-panel">
-            <div class="vault-message">
-              <p>The vault is open.</p>
-              <p>Your final mission awaits — ten more memories locked behind the questions only you know.</p>
-              <p class="vault-love">Are you ready, Agent Toti?</p>
-            </div>
-
-            <button class="btn btn-primary btn-glow" id="start-final-mission-btn">
-              <span class="btn-text">Start Final Mission</span>
-              <span class="btn-icon"><i class="fas fa-bolt"></i></span>
-              <span class="btn-shine"></span>
-            </button>
-
-            <p class="vault-mission-done hidden" id="vault-mission-done">
-              <i class="fas fa-check-circle"></i> Final mission complete. Scroll down for your message.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== FINAL MESSAGE (after missions 11–20) ==================== -->
-  <section id="final-message" class="section section-message section-final-message locked-content-section hidden-section" data-section="final-message">
-    <div class="section-header">
-      <span class="section-tag">FINAL TRANSMISSION</span>
-      <h2 class="section-title">The Truth</h2>
-    </div>
-
-    <div class="message-center">
-      <div class="message-letter glass-panel">
-        <div class="letter-header">
-          <i class="fas fa-envelope-open-text"></i>
-          <span id="final-message-greeting">MISSION STATUS: COMPLETE ✅</span>
-        </div>
-        <div class="letter-body" id="final-message-body"></div>
-        <div class="letter-signature" id="final-message-signature"></div>
-      </div>
-
-      <button class="btn btn-primary btn-glow btn-continue hidden" id="final-message-continue-btn">
-        <span class="btn-text">Continue</span>
-        <span class="btn-icon"><i class="fas fa-heart"></i></span>
-        <span class="btn-shine"></span>
-      </button>
-    </div>
-  </section>
-
-  <!-- ==================== NEXT YEAR COUNTDOWN (last section after all missions) ==================== -->
-  <section id="next-year" class="section section-next-year locked-content-section hidden-section" data-section="next-year">
+  <!-- ==================== NEXT YEAR COUNTDOWN (last section) ==================== -->
+  <section id="next-year" class="section section-next-year locked-content-section" data-section="next-year">
     <div class="section-header">
       <span class="section-tag">UNTIL NEXT TIME</span>
       <h2 class="section-title">See You Soon</h2>
@@ -398,7 +425,7 @@
   <footer class="site-footer locked-content-section">
     <div class="footer-content">
       <p>Crafted with <i class="fas fa-heart"></i> by Malak for Youssef</p>
-      <p class="footer-tag">Agent Toti — Birthday Mission 2026</p>
+      <p class="footer-tag">Agent Toti — Every Birthday, Forever</p>
     </div>
   </footer>
 
@@ -417,6 +444,7 @@
   <script src="js/scroll-controller.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/ctf.js"></script>
+  <script src="js/years-hub.js"></script>
   <script src="js/timeline.js"></script>
   <script src="js/vault.js"></script>
   <script src="js/animations.js"></script>

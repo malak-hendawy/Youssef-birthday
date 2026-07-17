@@ -111,6 +111,21 @@
   .auth-overlay.auth-stage-active {
     padding: clamp(1.5rem, 5vh, 3rem) var(--section-padding-x);
   }
+
+  .year-tabs {
+    gap: 0.75rem;
+  }
+
+  .year-tab {
+    min-width: calc(50% - 0.5rem);
+    padding: 1rem 1.1rem;
+  }
+
+  .year-chapter-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+  }
 }
 
 @media (max-width: 480px) {

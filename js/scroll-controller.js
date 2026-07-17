@@ -1,5 +1,5 @@
 /**
- * Scroll Controller — gated mission flow
+ * Scroll Controller — gated mission flow → years hub
  */
 const ScrollController = (() => {
   const STAGES = {
@@ -21,35 +21,26 @@ const ScrollController = (() => {
     lenis = lenisInstance;
     preventManualScroll();
     bindWelcomeScrollClamp();
-    seedPhase1ResumeState();
+    seedCompletedResumeState();
     restoreStage();
   }
 
   /**
-   * He already finished missions 1–10 on 13/7.
-   * On open: skip intro/auth/first CTF and land at free scroll + vault button.
-   * Does not overwrite final-mission progress (phase 2 / done).
+   * Mark 2026 missions complete (archive ready inside the year tab).
+   * Always restart at welcome so authentication stays the first gate.
    */
-  function seedPhase1ResumeState() {
-    const ctf = getCtfProgress();
-    const phase1End = typeof CTF_PHASE_1_COUNT !== 'undefined' ? CTF_PHASE_1_COUNT : 10;
-
-    if (ctf.phase === 'done') return;
-    if (ctf.phase === 2) return;
-    if (ctf.solved && ctf.solved.length >= (typeof CTF_QUESTIONS !== 'undefined' ? CTF_QUESTIONS.length : 20)) return;
-
-    const phase1Ids = Array.from({ length: phase1End }, (_, i) => i + 1);
-    const existing = Array.isArray(ctf.solved) ? ctf.solved : [];
-    const phase2Solved = existing.filter((id) => id > phase1End);
-    const solved = [...new Set([...phase1Ids, ...phase2Solved])].sort((a, b) => a - b);
+  function seedCompletedResumeState() {
+    const total = typeof CTF_QUESTIONS !== 'undefined' ? CTF_QUESTIONS.length : 20;
+    const allIds = Array.from({ length: total }, (_, i) => i + 1);
 
     localStorage.setItem('ctf_progress', JSON.stringify({
-      current: phase1End + 1,
-      solved,
-      phase: 1,
+      current: total + 1,
+      solved: allIds,
+      phase: 'done',
     }));
-    localStorage.setItem('agent_authenticated', 'true');
-    localStorage.setItem(STORAGE_KEY, STAGES.FREE);
+    localStorage.setItem(STORAGE_KEY, STAGES.WELCOME);
+    localStorage.removeItem('agent_authenticated');
+    localStorage.removeItem('open_year_chapter');
   }
 
   function getWelcomeMaxScroll() {
@@ -252,6 +243,11 @@ const ScrollController = (() => {
       ctf.setAttribute('data-lenis-prevent', '');
       ctf.scrollTop = 0;
     }
+
+    // CTF lives inside a year chapter — ensure 2026 is open
+    if (typeof YearsHub !== 'undefined' && !YearsHub.isOpen()) {
+      YearsHub.openYear(2026, { scroll: false, silent: true });
+    }
   }
 
   function exitCtfStage() {
@@ -310,22 +306,13 @@ const ScrollController = (() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     const authenticated = localStorage.getItem('agent_authenticated') === 'true';
 
-    if (isCtfComplete()) {
+    // After auth + completed missions → hub home
+    if (authenticated && (isCtfComplete() || saved === STAGES.FREE)) {
       stage = STAGES.FREE;
       document.body.dataset.flowStage = STAGES.FREE;
       document.body.classList.add('flow-complete', 'authenticated', 'final-mission-complete');
       unlock();
-      revealAllSections();
-      exitCtfStage();
-      return;
-    }
-
-    if (saved === STAGES.FREE || (isPhase1Complete() && saved !== STAGES.CTF)) {
-      stage = STAGES.FREE;
-      document.body.dataset.flowStage = STAGES.FREE;
-      document.body.classList.add('flow-complete', 'authenticated');
-      unlock();
-      revealAllSections();
+      revealHub();
       exitCtfStage();
       return;
     }
@@ -336,7 +323,10 @@ const ScrollController = (() => {
       document.body.classList.add('authenticated');
       document.getElementById('welcome')?.classList.add('hidden');
       document.getElementById('auth')?.classList.add('hidden');
-      revealPostAuthSections();
+      revealHub();
+      if (typeof YearsHub !== 'undefined') {
+        YearsHub.openYear(2026, { scroll: false, silent: true });
+      }
       enterCtfStage();
       lockCtfScroll();
       return;
@@ -350,58 +340,53 @@ const ScrollController = (() => {
       return;
     }
 
-    if (authenticated && !isPhase1Complete()) {
-      localStorage.removeItem('agent_authenticated');
-    }
-
+    // Fresh visit / not authenticated → start at welcome (auth comes after video)
     stage = STAGES.WELCOME;
     document.body.dataset.flowStage = STAGES.WELCOME;
+    localStorage.setItem(STORAGE_KEY, STAGES.WELCOME);
     lockWelcomeOnly();
     window.scrollTo(0, 0);
   }
 
-  function revealAllSections() {
-    const fullyDone = typeof CTFModule !== 'undefined' && CTFModule.isFullyComplete();
-    const sectionIds = fullyDone
-      ? ['welcome', 'auth', 'message', 'ctf', 'timeline', 'final-message', 'next-year']
-      : ['welcome', 'auth', 'message', 'ctf', 'timeline', 'vault'];
+  /** Post-auth home: hub + lifetime timeline + countdown */
+  function revealHub() {
+    document.getElementById('locked-overlay')?.classList.add('hidden');
+    document.getElementById('auth')?.classList.add('hidden');
 
-    sectionIds.forEach((id) => {
+    ['years-hub', 'timeline', 'next-year'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
-        el.classList.remove('hidden-section', 'hidden', 'auth-stage-active', 'message-stage-active', 'ctf-stage-active');
+        el.classList.remove('hidden-section', 'hidden');
         el.classList.add('revealed');
         el.style.display = '';
         el.style.removeProperty('opacity');
-        el.removeAttribute('data-lenis-prevent');
       }
     });
 
-    if (fullyDone) {
-      document.body.classList.add('final-mission-complete');
-      document.getElementById('vault')?.classList.add('hidden');
-      if (typeof VaultModule !== 'undefined') VaultModule.startNextYearCountdown();
-    }
-
     document.querySelector('.site-footer')?.classList.add('revealed');
-    document.getElementById('locked-overlay')?.classList.add('hidden');
+
+    if (typeof VaultModule !== 'undefined') {
+      VaultModule.startNextYearCountdown?.();
+    }
+  }
+
+  function revealAllSections() {
+    revealHub();
+
+    const openYear = document.body.dataset.openYear || localStorage.getItem('open_year_chapter');
+    if (openYear && typeof YearsHub !== 'undefined') {
+      YearsHub.openYear(Number(openYear), { scroll: false, silent: true });
+    }
   }
 
   function revealPostAuthSections() {
-    document.getElementById('auth')?.classList.add('hidden');
-    document.getElementById('locked-overlay')?.classList.add('hidden');
-
-    ['message', 'ctf', 'timeline', 'vault'].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.classList.remove('hidden');
-        el.classList.add('revealed');
-        el.style.display = '';
-      }
-    });
+    revealHub();
   }
 
   function prepareJourneyLayout() {
+    if (typeof YearsHub !== 'undefined') {
+      YearsHub.openYear(2026, { scroll: false, silent: true });
+    }
     ['message', 'ctf'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
@@ -428,6 +413,7 @@ const ScrollController = (() => {
     lockCtfScroll,
     revealAllSections,
     revealPostAuthSections,
+    revealHub,
     prepareJourneyLayout,
   };
 })();
