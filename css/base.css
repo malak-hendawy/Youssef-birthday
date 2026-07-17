@@ -71,8 +71,9 @@ body[data-flow-stage="welcome"] .locked-content-section,
 body[data-flow-stage="welcome"] .year-chapter,
 body[data-flow-stage="welcome"] .site-footer,
 body[data-flow-stage="video"] #auth,
-body[data-flow-stage="video"] .locked-content-section,
-body[data-flow-stage="video"] .year-chapter,
+body[data-flow-stage="video"] #years-hub,
+body[data-flow-stage="video"] #timeline,
+body[data-flow-stage="video"] #next-year,
 body[data-flow-stage="video"] .site-footer,
 body[data-flow-stage="auth"] .locked-content-section,
 body[data-flow-stage="auth"] .year-chapter,
@@ -90,7 +91,6 @@ body[data-flow-stage="ctf"] #next-year,
 body[data-flow-stage="ctf"] #message,
 body[data-flow-stage="ctf"] #vault,
 body[data-flow-stage="ctf"] #final-message,
-body[data-flow-stage="ctf"] .year-chapter-bar,
 body[data-flow-stage="ctf"] .site-footer {
   display: none !important;
 }
@@ -126,18 +126,30 @@ body.flow-complete .site-footer {
   pointer-events: auto !important;
 }
 
+/* Immersive year mission — hide home chrome */
+body.year-mission-active #years-hub,
+body.year-mission-active #timeline,
+body.year-mission-active #next-year,
+body.year-mission-active .site-footer,
+body.year-mission-active #welcome,
+body.year-mission-active #auth {
+  display: none !important;
+}
+
 /* Year chapter only when a tab is open */
 .year-chapter[hidden] {
   display: none !important;
 }
 
-body.year-chapter-open .year-chapter.year-chapter--open {
+body.year-chapter-open .year-chapter.year-chapter--open,
+body.year-mission-active .year-chapter.year-chapter--open {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
 }
 
-body.year-chapter-open .year-chapter.year-chapter--open > .section {
+body.year-chapter-open .year-chapter.year-chapter--open > .section,
+body.year-mission-active .year-chapter.year-chapter--open > .section {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -145,13 +157,15 @@ body.year-chapter-open .year-chapter.year-chapter--open > .section {
 }
 
 /* Inside open year: show final message when mission is complete */
-body.final-mission-complete.year-chapter-open #final-message {
+body.final-mission-complete.year-chapter-open #final-message,
+body.final-mission-complete.year-mission-active #final-message {
   display: flex !important;
 }
 
 /* Vault stays inside year chapter; hide after full completion */
 body.final-mission-complete #vault,
-body.final-mission-complete.year-chapter-open .year-chapter--open > #vault {
+body.final-mission-complete.year-chapter-open .year-chapter--open > #vault,
+body.final-mission-complete.year-mission-active #vault {
   display: none !important;
 }
 
@@ -160,8 +174,14 @@ body.flow-complete #auth {
   display: none !important;
 }
 
-body.flow-complete #ctf .ctf-archive {
+body.flow-complete #ctf .ctf-archive,
+body.year-mission-active #ctf .ctf-archive {
   display: block;
+}
+
+/* Keep back bar visible during year free-scroll */
+body.year-mission-active .year-chapter-bar {
+  display: flex !important;
 }
 
 ::selection {

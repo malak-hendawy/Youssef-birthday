@@ -1,6 +1,5 @@
 /**
- * Years Hub — year tabs that open birthday chapters
- * Add new years in SITE_CONFIG.years + matching #year-YYYY markup.
+ * Years Hub — home tabs + open/close birthday chapters
  */
 const YearsHub = (() => {
   const STORAGE_KEY = 'open_year_chapter';
@@ -9,11 +8,6 @@ const YearsHub = (() => {
   function init() {
     renderTabs();
     bindClose();
-
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && document.getElementById(`year-${saved}`)) {
-      openYear(Number(saved), { scroll: false, silent: true });
-    }
   }
 
   function getYears() {
@@ -33,6 +27,7 @@ const YearsHub = (() => {
       btn.setAttribute('role', 'tab');
       btn.dataset.year = String(year.id);
       btn.setAttribute('aria-selected', 'false');
+      btn.title = year.hint || '';
 
       if (!year.unlocked) {
         btn.classList.add('year-tab--locked');
@@ -46,10 +41,16 @@ const YearsHub = (() => {
         btn.innerHTML = `
           <span class="year-tab-year">${year.label}</span>
           <span class="year-tab-status">
-            ${done ? '<i class="fas fa-check"></i> Complete' : '<i class="fas fa-bolt"></i> Open'}
+            ${done ? '<i class="fas fa-check"></i> Open' : '<i class="fas fa-bolt"></i> Open'}
           </span>
         `;
-        btn.addEventListener('click', () => openYear(year.id));
+        btn.addEventListener('click', () => {
+          if (typeof MissionFlow !== 'undefined' && MissionFlow.enterYearChapter) {
+            MissionFlow.enterYearChapter(year.id);
+          } else {
+            openYear(year.id);
+          }
+        });
       }
 
       tabs.appendChild(btn);
@@ -59,16 +60,22 @@ const YearsHub = (() => {
   }
 
   function bindClose() {
-    document.getElementById('close-year-btn')?.addEventListener('click', () => {
-      if (typeof AudioManager !== 'undefined') AudioManager.play('click');
-      closeYear();
+    document.querySelectorAll('[data-close-year]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (typeof AudioManager !== 'undefined') AudioManager.play('click');
+        if (typeof MissionFlow !== 'undefined' && MissionFlow.exitYearChapter) {
+          MissionFlow.exitYearChapter();
+        } else {
+          closeYear();
+        }
+      });
     });
   }
 
   function openYear(yearId, options = {}) {
     const { scroll = true, silent = false } = options;
     const chapter = document.getElementById(`year-${yearId}`);
-    if (!chapter) return;
+    if (!chapter) return false;
 
     if (!silent && typeof AudioManager !== 'undefined') AudioManager.play('click');
 
@@ -87,14 +94,27 @@ const YearsHub = (() => {
 
     if (scroll && typeof ScrollController !== 'undefined') {
       setTimeout(() => {
-        ScrollController.scrollTo(`#year-${yearId}`, { duration: 1.4, offset: -8 });
-      }, 80);
+        ScrollController.scrollTo(`#year-${yearId}`, { duration: 1.2, offset: -8 });
+      }, 60);
     }
 
     window.dispatchEvent(new CustomEvent('years:opened', { detail: { year: yearId } }));
+    return true;
   }
 
   function closeYear() {
+    // Stop intro video if still playing
+    const video = document.getElementById('intro-video-fullscreen');
+    const stage = document.getElementById('fullscreen-video-stage');
+    if (video) {
+      video.pause();
+      video.currentTime = 0;
+    }
+    if (stage) {
+      stage.classList.add('hidden');
+      stage.setAttribute('aria-hidden', 'true');
+    }
+
     closeAllChapters();
     activeYear = null;
     document.body.classList.remove('year-chapter-open');
@@ -104,10 +124,6 @@ const YearsHub = (() => {
 
     const hint = document.getElementById('years-hub-hint');
     if (hint) hint.classList.remove('hidden');
-
-    if (typeof ScrollController !== 'undefined') {
-      ScrollController.scrollTo('#years-hub', { duration: 1.2 });
-    }
 
     window.dispatchEvent(new CustomEvent('years:closed'));
   }

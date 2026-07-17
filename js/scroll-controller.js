@@ -1,5 +1,5 @@
 /**
- * Scroll Controller — gated mission flow → years hub
+ * Scroll Controller — Welcome → Auth → Years Home → Year Mission
  */
 const ScrollController = (() => {
   const STAGES = {
@@ -21,15 +21,18 @@ const ScrollController = (() => {
     lenis = lenisInstance;
     preventManualScroll();
     bindWelcomeScrollClamp();
-    seedCompletedResumeState();
+    seedMissionArchive();
     restoreStage();
   }
 
   /**
-   * Mark 2026 missions complete (archive ready inside the year tab).
-   * Always restart at welcome so authentication stays the first gate.
+   * Keep 2026 missions marked complete (archive + truth ready).
+   * Does not skip welcome/auth — those stay the entry gate.
    */
-  function seedCompletedResumeState() {
+  function seedMissionArchive() {
+    const ctf = getCtfProgress();
+    if (ctf.phase === 'done') return;
+
     const total = typeof CTF_QUESTIONS !== 'undefined' ? CTF_QUESTIONS.length : 20;
     const allIds = Array.from({ length: total }, (_, i) => i + 1);
 
@@ -38,9 +41,6 @@ const ScrollController = (() => {
       solved: allIds,
       phase: 'done',
     }));
-    localStorage.setItem(STORAGE_KEY, STAGES.WELCOME);
-    localStorage.removeItem('agent_authenticated');
-    localStorage.removeItem('open_year_chapter');
   }
 
   function getWelcomeMaxScroll() {
@@ -62,7 +62,7 @@ const ScrollController = (() => {
 
       if (stage === STAGES.JOURNEY) {
         const message = document.getElementById('message');
-        if (!message) return;
+        if (!message || message.classList.contains('hidden')) return;
         const top = message.offsetTop;
         const max = Math.max(top, top + message.offsetHeight - window.innerHeight);
         if (lenis.scroll < top - 2) lenis.scrollTo(top, { immediate: true });
@@ -244,7 +244,6 @@ const ScrollController = (() => {
       ctf.scrollTop = 0;
     }
 
-    // CTF lives inside a year chapter — ensure 2026 is open
     if (typeof YearsHub !== 'undefined' && !YearsHub.isOpen()) {
       YearsHub.openYear(2026, { scroll: false, silent: true });
     }
@@ -306,24 +305,25 @@ const ScrollController = (() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     const authenticated = localStorage.getItem('agent_authenticated') === 'true';
 
-    // After auth + completed missions → hub home
-    if (authenticated && (isCtfComplete() || saved === STAGES.FREE)) {
+    // Authenticated → years home (never auto-open a year)
+    if (authenticated && (saved === STAGES.FREE || isCtfComplete() || isPhase1Complete())) {
       stage = STAGES.FREE;
       document.body.dataset.flowStage = STAGES.FREE;
-      document.body.classList.add('flow-complete', 'authenticated', 'final-mission-complete');
+      document.body.classList.add('flow-complete', 'authenticated');
+      if (isCtfComplete()) document.body.classList.add('final-mission-complete');
       unlock();
       revealHub();
       exitCtfStage();
+      localStorage.removeItem('open_year_chapter');
       return;
     }
 
     if (shouldResumeCtf()) {
       stage = STAGES.CTF;
       document.body.dataset.flowStage = STAGES.CTF;
-      document.body.classList.add('authenticated');
+      document.body.classList.add('authenticated', 'year-mission-active');
       document.getElementById('welcome')?.classList.add('hidden');
       document.getElementById('auth')?.classList.add('hidden');
-      revealHub();
       if (typeof YearsHub !== 'undefined') {
         YearsHub.openYear(2026, { scroll: false, silent: true });
       }
@@ -340,7 +340,6 @@ const ScrollController = (() => {
       return;
     }
 
-    // Fresh visit / not authenticated → start at welcome (auth comes after video)
     stage = STAGES.WELCOME;
     document.body.dataset.flowStage = STAGES.WELCOME;
     localStorage.setItem(STORAGE_KEY, STAGES.WELCOME);
@@ -348,10 +347,12 @@ const ScrollController = (() => {
     window.scrollTo(0, 0);
   }
 
-  /** Post-auth home: hub + lifetime timeline + countdown */
+  /** Home page: tabs + timeline + countdown */
   function revealHub() {
     document.getElementById('locked-overlay')?.classList.add('hidden');
+    document.getElementById('welcome')?.classList.add('hidden');
     document.getElementById('auth')?.classList.add('hidden');
+    document.body.classList.remove('year-mission-active');
 
     ['years-hub', 'timeline', 'next-year'].forEach((id) => {
       const el = document.getElementById(id);
@@ -372,11 +373,6 @@ const ScrollController = (() => {
 
   function revealAllSections() {
     revealHub();
-
-    const openYear = document.body.dataset.openYear || localStorage.getItem('open_year_chapter');
-    if (openYear && typeof YearsHub !== 'undefined') {
-      YearsHub.openYear(Number(openYear), { scroll: false, silent: true });
-    }
   }
 
   function revealPostAuthSections() {

@@ -36,7 +36,7 @@
     <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
   </nav>
 
-  <!-- Fullscreen Intro Video (no UI chrome) -->
+  <!-- Fullscreen Intro Video — plays when opening year 2026 -->
   <div id="fullscreen-video-stage" class="fullscreen-video-stage hidden" aria-hidden="true">
     <video
       id="intro-video-fullscreen"
@@ -111,9 +111,9 @@
     </div>
   </section>
 
-  <!-- Video section removed — plays fullscreen via overlay after Start Mission -->
+  <!-- Video removed from gate — Start Mission goes straight to auth -->
 
-  <!-- ==================== SECTION 3: AUTHENTICATION ==================== -->
+  <!-- ==================== SECTION 2: AUTHENTICATION ==================== -->
   <section id="auth" class="section section-auth auth-overlay hidden-section" data-section="auth">
     <div class="section-header">
       <span class="section-tag">SECURITY PROTOCOL</span>
@@ -172,29 +172,29 @@
     </div>
   </div>
 
-  <!-- ==================== YEARS HUB (post-auth home) ==================== -->
+  <!-- ==================== YEARS HOME (post-auth) ==================== -->
   <section id="years-hub" class="section section-years-hub locked-content-section" data-section="years-hub">
     <div class="section-header">
-      <span class="section-tag">BIRTHDAY CHAPTERS</span>
+      <span class="section-tag">HOME</span>
       <h2 class="section-title">Our Years Together</h2>
-      <p class="section-desc">Open a year to relive the memories, missions, and surprises</p>
+      <p class="section-desc">Choose a year — 2026 holds this birthday’s full mission</p>
     </div>
 
     <div class="year-tabs" id="year-tabs" role="tablist" aria-label="Birthday years">
-      <!-- Year tabs rendered by JS — add new years in config.js -->
+      <!-- Tabs rendered by JS from SITE_CONFIG.years -->
     </div>
 
     <p class="years-hub-hint" id="years-hub-hint">
       <i class="fas fa-hand-pointer"></i>
-      Press <strong>2026</strong> to open this year's full mission
+      Press <strong>2026</strong> to enter the full experience
     </p>
   </section>
 
-  <!-- ==================== YEAR 2026 — full mission (memories + questions) ==================== -->
+  <!-- ==================== YEAR 2026 — full mission (video → … → truth) ==================== -->
   <div id="year-2026" class="year-chapter locked-content-section" data-year="2026" hidden>
     <div class="year-chapter-bar">
-      <button type="button" class="btn btn-terminal" id="close-year-btn">
-        <i class="fas fa-arrow-left"></i> Back to Years
+      <button type="button" class="btn btn-terminal" id="close-year-btn" data-close-year>
+        <i class="fas fa-arrow-left"></i> Back to Home
       </button>
       <span class="year-chapter-label"><i class="fas fa-bolt"></i> Birthday Mission 2026</span>
     </div>
@@ -354,12 +354,12 @@
     <div class="section-header">
       <span class="section-tag">FOREVER WITH YOU</span>
       <h2 class="section-title">Timeline of Us</h2>
-      <p class="section-desc">From this birthday to every one after — I'm staying for life</p>
+      <p class="section-desc">From this birthday onward — ending only at infinity</p>
     </div>
 
     <div class="timeline-wrapper">
       <div class="timeline-track" id="timeline-track">
-        <!-- Timeline items rendered by JS (2026 → 2100) -->
+        <!-- Years + infinity rendered by JS -->
       </div>
       <div class="timeline-scroll-hint">
         <i class="fas fa-arrows-left-right"></i>
@@ -368,12 +368,12 @@
     </div>
   </section>
 
-  <!-- ==================== NEXT YEAR COUNTDOWN (last section) ==================== -->
+  <!-- ==================== COUNTDOWN (last section on home) ==================== -->
   <section id="next-year" class="section section-next-year locked-content-section" data-section="next-year">
     <div class="section-header">
       <span class="section-tag">UNTIL NEXT TIME</span>
       <h2 class="section-title">See You Soon</h2>
-      <p class="section-desc">Counting down to our next chapter — 13 July 2027</p>
+      <p class="section-desc">Counting down to 13 July 2027</p>
     </div>
 
     <div class="next-year-door glass-panel">

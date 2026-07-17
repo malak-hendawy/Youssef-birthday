@@ -1,9 +1,9 @@
 /**
- * Timeline Module — lifetime strip from first birthday year → 2100
+ * Timeline Module — lifetime strip ending with infinity
  */
 const TimelineModule = (() => {
   const MILESTONE_LABELS = {
-    2026: '✔ First Year With Me',
+    2026: 'First Year With Me',
     2027: 'And so on…',
     2030: 'Still choosing you',
     2040: 'Growing old with you',
@@ -12,7 +12,7 @@ const TimelineModule = (() => {
     2070: 'Hand in hand',
     2080: 'Every birthday together',
     2090: 'Love without an end date',
-    2100: 'Rest of our lives ♥',
+    2100: 'Rest of our lives',
   };
 
   function buildYears() {
@@ -30,11 +30,7 @@ const TimelineModule = (() => {
         else label = '…';
       }
 
-      years.push({
-        year,
-        label,
-        active: isFirst,
-      });
+      years.push({ year, label, active: isFirst });
     }
 
     return years;
@@ -49,39 +45,54 @@ const TimelineModule = (() => {
     YEARS.forEach((item, i) => {
       const el = document.createElement('div');
       el.className = `timeline-item${item.active ? ' timeline-item--active' : ''}`;
-      if (item.year === (SITE_CONFIG.timelineEndYear || 2100)) {
-        el.classList.add('timeline-item--forever');
-      }
-
-      const check = item.active
-        ? '<span class="check" aria-hidden="true">✔</span> '
-        : '';
 
       el.innerHTML = `
         <div class="timeline-year">${item.year}</div>
         <div class="timeline-dot"></div>
-        <div class="timeline-label">${check}${item.label.replace(/^✔\s*/, '')}</div>
+        <div class="timeline-label">
+          ${item.active ? '<span class="check" aria-hidden="true">✔</span> ' : ''}${item.label}
+        </div>
       `;
       track.appendChild(el);
 
-      // Animate only nearby years for performance (75 years)
-      if (i < 12 || item.year % 10 === 0 || i === YEARS.length - 1) {
-        gsap.fromTo(el, { opacity: 0, y: 24 }, {
+      if (i < 14 || item.year % 10 === 0 || i === YEARS.length - 1) {
+        gsap.fromTo(el, { opacity: 0, y: 20 }, {
           opacity: 1,
           y: 0,
-          duration: 0.5,
-          delay: Math.min(i, 10) * 0.05,
+          duration: 0.45,
+          delay: Math.min(i, 8) * 0.04,
           scrollTrigger: {
             trigger: el,
-            start: 'top 90%',
+            start: 'top 92%',
             toggleActions: 'play none none reverse',
           },
         });
       }
     });
 
+    // Infinity marker — forever with him
+    const infinity = document.createElement('div');
+    infinity.className = 'timeline-item timeline-item--infinity';
+    infinity.innerHTML = `
+      <div class="timeline-year timeline-infinity-sign" aria-label="Infinity">∞</div>
+      <div class="timeline-dot timeline-dot--infinity"></div>
+      <div class="timeline-label">Forever with you</div>
+    `;
+    track.appendChild(infinity);
+
+    gsap.fromTo(infinity, { opacity: 0, scale: 0.85 }, {
+      opacity: 1,
+      scale: 1,
+      duration: 0.7,
+      scrollTrigger: {
+        trigger: infinity,
+        start: 'top 90%',
+        toggleActions: 'play none none reverse',
+      },
+    });
+
     gsap.to(track, {
-      scrollLeft: () => Math.min(track.scrollWidth * 0.15, 600),
+      scrollLeft: () => Math.min(track.scrollWidth * 0.12, 520),
       ease: 'none',
       scrollTrigger: {
         trigger: '#timeline',
