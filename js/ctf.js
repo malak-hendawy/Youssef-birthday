@@ -519,5 +519,6 @@ const CTFModule = (() => {
     isFullyComplete,
     startPhase2,
     getPhase,
+    showArchive,
   };
 })();

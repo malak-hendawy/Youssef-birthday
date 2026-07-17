@@ -21,6 +21,8 @@ const SITE_CONFIG = {
     { id: 2028, label: '2028', unlocked: false, status: 'locked', hint: 'A new surprise awaits' },
     { id: 2029, label: '2029', unlocked: false, status: 'locked', hint: 'Still writing our story' },
     { id: 2030, label: '2030', unlocked: false, status: 'locked', hint: 'And every year after' },
+    { id: 2031, label: '2031', unlocked: false, status: 'locked', hint: 'Locked' },
+    { id: 2032, label: '2032', unlocked: false, status: 'locked', hint: 'Locked' },
   ],
   personalMessage: {
     photo: 'assets/images/malak.jpg',

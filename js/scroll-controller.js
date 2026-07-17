@@ -1,5 +1,5 @@
 /**
- * Scroll Controller — Welcome → Auth → Years Home → Year Mission
+ * Scroll Controller — hard-gated Welcome → Auth → Years Home → Year Mission
  */
 const ScrollController = (() => {
   const STAGES = {
@@ -15,24 +15,17 @@ const ScrollController = (() => {
   let lenis = null;
   let stage = STAGES.WELCOME;
   let locked = true;
-  let welcomeOnly = false;
 
   function init(lenisInstance) {
     lenis = lenisInstance;
     preventManualScroll();
-    bindWelcomeScrollClamp();
     seedMissionArchive();
-    restoreStage();
+    // Always start at the announcement gate
+    forceWelcomeGate();
   }
 
-  /**
-   * Keep 2026 missions marked complete (archive + truth ready).
-   * Does not skip welcome/auth — those stay the entry gate.
-   */
+  /** Archive ready inside 2026; gate always starts at welcome */
   function seedMissionArchive() {
-    const ctf = getCtfProgress();
-    if (ctf.phase === 'done') return;
-
     const total = typeof CTF_QUESTIONS !== 'undefined' ? CTF_QUESTIONS.length : 20;
     const allIds = Array.from({ length: total }, (_, i) => i + 1);
 
@@ -41,52 +34,48 @@ const ScrollController = (() => {
       solved: allIds,
       phase: 'done',
     }));
+    localStorage.removeItem('open_year_chapter');
   }
 
-  function getWelcomeMaxScroll() {
-    const welcome = document.getElementById('welcome');
-    if (!welcome) return 0;
-    return Math.max(0, welcome.offsetHeight - window.innerHeight);
-  }
+  function forceWelcomeGate() {
+    localStorage.setItem(STORAGE_KEY, STAGES.WELCOME);
+    localStorage.removeItem('agent_authenticated');
 
-  function bindWelcomeScrollClamp() {
-    if (!lenis) return;
+    document.body.classList.remove(
+      'flow-complete',
+      'authenticated',
+      'final-mission-complete',
+      'year-mission-active',
+      'year-chapter-open',
+      'scroll-welcome-only',
+      'chrome-hidden'
+    );
 
-    lenis.on('scroll', () => {
-      if (stage === STAGES.WELCOME) {
-        const max = getWelcomeMaxScroll();
-        if (lenis.scroll > max + 2) {
-          lenis.scrollTo(max, { immediate: true });
-        }
-      }
+    document.getElementById('welcome')?.classList.remove('hidden');
+    document.getElementById('welcome')?.style.removeProperty('opacity');
+    document.getElementById('auth')?.classList.add('hidden');
+    document.getElementById('auth')?.classList.remove('auth-stage-active', 'revealed');
 
-      if (stage === STAGES.JOURNEY) {
-        const message = document.getElementById('message');
-        if (!message || message.classList.contains('hidden')) return;
-        const top = message.offsetTop;
-        const max = Math.max(top, top + message.offsetHeight - window.innerHeight);
-        if (lenis.scroll < top - 2) lenis.scrollTo(top, { immediate: true });
-        if (lenis.scroll > max + 2) lenis.scrollTo(max, { immediate: true });
-      }
+    document.querySelectorAll('.year-chapter').forEach((el) => {
+      el.hidden = true;
+      el.classList.remove('year-chapter--open');
     });
 
-    window.addEventListener('resize', () => {
-      if (stage === STAGES.WELCOME) {
-        const max = getWelcomeMaxScroll();
-        if (lenis.scroll > max + 2) lenis.scrollTo(max, { immediate: true });
-      }
-    });
+    setStage(STAGES.WELCOME);
+    window.scrollTo(0, 0);
+    if (lenis) lenis.scrollTo(0, { immediate: true });
   }
 
   function getActiveScrollContainer(target) {
     if (!target?.closest) return null;
-    return target.closest('.ctf-stage-active, .message-stage-active, .auth-stage-active, .fullscreen-video-stage');
+    return target.closest(
+      '#welcome.welcome-stage-scroll, .ctf-stage-active, .message-stage-active, .auth-stage-active, .fullscreen-video-stage'
+    );
   }
 
   function preventManualScroll() {
     const block = (e) => {
       if (!locked) return;
-      if (welcomeOnly && e.target?.closest?.('#welcome')) return;
 
       const scrollEl = getActiveScrollContainer(e.target);
       if (scrollEl) {
@@ -106,30 +95,51 @@ const ScrollController = (() => {
       if (!locked) return;
       if (e.target.matches('input, textarea, [contenteditable="true"]')) return;
       const keys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
-      if (keys.includes(e.key)) e.preventDefault();
+      if (keys.includes(e.key)) {
+        const welcome = document.getElementById('welcome');
+        if (stage === STAGES.WELCOME && welcome?.classList.contains('welcome-stage-scroll')) {
+          return; // allow keys inside welcome panel
+        }
+        e.preventDefault();
+      }
     });
   }
 
   function lock() {
     locked = true;
-    welcomeOnly = false;
     document.body.classList.remove('scroll-welcome-only');
     document.body.classList.add('scroll-locked');
     if (lenis) lenis.stop();
   }
 
-  function lockWelcomeOnly() {
-    locked = false;
-    welcomeOnly = true;
-    document.body.classList.remove('scroll-locked');
-    document.body.classList.add('scroll-welcome-only');
-    if (lenis) lenis.start();
+  /** Welcome: page scroll locked; only #welcome can scroll internally */
+  function lockWelcomeGate() {
+    locked = true;
+    document.body.classList.add('scroll-locked');
+    document.body.classList.remove('scroll-welcome-only');
+
+    const welcome = document.getElementById('welcome');
+    if (welcome) {
+      welcome.classList.add('welcome-stage-scroll');
+      welcome.setAttribute('data-lenis-prevent', '');
+      welcome.scrollTop = 0;
+    }
+
+    if (lenis) {
+      lenis.stop();
+      lenis.scrollTo(0, { immediate: true });
+    }
+    window.scrollTo(0, 0);
   }
 
   function unlock() {
     locked = false;
-    welcomeOnly = false;
     document.body.classList.remove('scroll-locked', 'scroll-welcome-only');
+    const welcome = document.getElementById('welcome');
+    if (welcome) {
+      welcome.classList.remove('welcome-stage-scroll');
+      welcome.removeAttribute('data-lenis-prevent');
+    }
     if (lenis) lenis.start();
   }
 
@@ -146,8 +156,10 @@ const ScrollController = (() => {
       return;
     }
 
+    document.body.classList.remove('flow-complete');
+
     if (newStage === STAGES.WELCOME) {
-      lockWelcomeOnly();
+      lockWelcomeGate();
       return;
     }
 
@@ -166,17 +178,17 @@ const ScrollController = (() => {
 
   function lockCtfScroll() {
     locked = true;
-    welcomeOnly = false;
-    document.body.classList.remove('scroll-locked', 'scroll-welcome-only');
+    document.body.classList.remove('scroll-welcome-only');
+    document.body.classList.add('scroll-locked');
     document.getElementById('ctf')?.setAttribute('data-lenis-prevent', '');
     if (lenis) lenis.stop();
   }
 
   function lockJourneyScroll() {
     locked = true;
-    welcomeOnly = false;
-    document.body.classList.remove('scroll-locked', 'scroll-welcome-only');
-    if (lenis) lenis.start();
+    document.body.classList.remove('scroll-welcome-only');
+    document.body.classList.add('scroll-locked');
+    if (lenis) lenis.stop();
   }
 
   function getStage() {
@@ -204,7 +216,8 @@ const ScrollController = (() => {
       const done = () => {
         if (finished) return;
         finished = true;
-        if (wasLocked) lock();
+        if (wasLocked && stage !== STAGES.FREE) lock();
+        else if (stage === STAGES.FREE) unlock();
         resolve();
       };
 
@@ -231,7 +244,6 @@ const ScrollController = (() => {
 
   function enableFreeScroll() {
     setStage(STAGES.FREE);
-    localStorage.setItem(STORAGE_KEY, STAGES.FREE);
   }
 
   function enterCtfStage() {
@@ -265,94 +277,13 @@ const ScrollController = (() => {
     }
   }
 
-  function isCtfComplete() {
-    if (typeof CTFModule !== 'undefined') {
-      return CTFModule.isFullyComplete();
-    }
-    const ctf = getCtfProgress();
-    const total = typeof CTF_QUESTIONS !== 'undefined' ? CTF_QUESTIONS.length : 20;
-    return ctf.current > total || (ctf.solved && ctf.solved.length >= total) || ctf.phase === 'done';
-  }
-
-  function isPhase1Complete() {
-    if (typeof CTFModule !== 'undefined') {
-      return CTFModule.isPhase1Complete();
-    }
-    const ctf = getCtfProgress();
-    const phase1 = typeof CTF_PHASE_1_COUNT !== 'undefined' ? CTF_PHASE_1_COUNT : 10;
-    return ctf.phase === 2 || ctf.phase === 'done' ||
-      (ctf.solved && ctf.solved.filter((id) => id <= phase1).length >= phase1);
-  }
-
-  function shouldResumeCtf() {
-    const authenticated = localStorage.getItem('agent_authenticated') === 'true';
-    if (!authenticated || isCtfComplete()) return false;
-
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const ctf = getCtfProgress();
-    const hasProgress = (ctf.solved && ctf.solved.length > 0) || (ctf.current && ctf.current > 1);
-
-    if (ctf.phase === 2) {
-      return saved === STAGES.CTF || hasProgress;
-    }
-
-    if (isPhase1Complete()) return false;
-
-    return saved === STAGES.CTF || saved === STAGES.JOURNEY || hasProgress;
-  }
-
-  function restoreStage() {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    const authenticated = localStorage.getItem('agent_authenticated') === 'true';
-
-    // Authenticated → years home (never auto-open a year)
-    if (authenticated && (saved === STAGES.FREE || isCtfComplete() || isPhase1Complete())) {
-      stage = STAGES.FREE;
-      document.body.dataset.flowStage = STAGES.FREE;
-      document.body.classList.add('flow-complete', 'authenticated');
-      if (isCtfComplete()) document.body.classList.add('final-mission-complete');
-      unlock();
-      revealHub();
-      exitCtfStage();
-      localStorage.removeItem('open_year_chapter');
-      return;
-    }
-
-    if (shouldResumeCtf()) {
-      stage = STAGES.CTF;
-      document.body.dataset.flowStage = STAGES.CTF;
-      document.body.classList.add('authenticated', 'year-mission-active');
-      document.getElementById('welcome')?.classList.add('hidden');
-      document.getElementById('auth')?.classList.add('hidden');
-      if (typeof YearsHub !== 'undefined') {
-        YearsHub.openYear(2026, { scroll: false, silent: true });
-      }
-      enterCtfStage();
-      lockCtfScroll();
-      return;
-    }
-
-    if (saved === STAGES.AUTH) {
-      stage = STAGES.AUTH;
-      document.body.dataset.flowStage = STAGES.AUTH;
-      lock();
-      window.scrollTo(0, 0);
-      return;
-    }
-
-    stage = STAGES.WELCOME;
-    document.body.dataset.flowStage = STAGES.WELCOME;
-    localStorage.setItem(STORAGE_KEY, STAGES.WELCOME);
-    lockWelcomeOnly();
-    window.scrollTo(0, 0);
-  }
-
-  /** Home page: tabs + timeline + countdown */
+  /** Home page: tabs + timeline + countdown only */
   function revealHub() {
     document.getElementById('locked-overlay')?.classList.add('hidden');
     document.getElementById('welcome')?.classList.add('hidden');
     document.getElementById('auth')?.classList.add('hidden');
-    document.body.classList.remove('year-mission-active');
+    document.body.classList.remove('year-mission-active', 'year-chapter-open');
+    delete document.body.dataset.openYear;
 
     ['years-hub', 'timeline', 'next-year'].forEach((id) => {
       const el = document.getElementById(id);
@@ -368,6 +299,10 @@ const ScrollController = (() => {
 
     if (typeof VaultModule !== 'undefined') {
       VaultModule.startNextYearCountdown?.();
+    }
+
+    if (lenis) {
+      requestAnimationFrame(() => lenis.resize?.());
     }
   }
 
@@ -397,7 +332,6 @@ const ScrollController = (() => {
     STAGES,
     init,
     lock,
-    lockWelcomeOnly,
     unlock,
     setStage,
     getStage,
@@ -411,5 +345,6 @@ const ScrollController = (() => {
     revealPostAuthSections,
     revealHub,
     prepareJourneyLayout,
+    forceWelcomeGate,
   };
 })();

@@ -67,16 +67,22 @@ body.scroll-welcome-only #welcome {
 
 /* Hide future sections until their stage — keeps page height = welcome only */
 body[data-flow-stage="welcome"] #auth,
-body[data-flow-stage="welcome"] .locked-content-section,
+body[data-flow-stage="welcome"] #years-hub,
+body[data-flow-stage="welcome"] #timeline,
+body[data-flow-stage="welcome"] #next-year,
 body[data-flow-stage="welcome"] .year-chapter,
+body[data-flow-stage="welcome"] .locked-content-section,
 body[data-flow-stage="welcome"] .site-footer,
 body[data-flow-stage="video"] #auth,
 body[data-flow-stage="video"] #years-hub,
 body[data-flow-stage="video"] #timeline,
 body[data-flow-stage="video"] #next-year,
 body[data-flow-stage="video"] .site-footer,
-body[data-flow-stage="auth"] .locked-content-section,
+body[data-flow-stage="auth"] #years-hub,
+body[data-flow-stage="auth"] #timeline,
+body[data-flow-stage="auth"] #next-year,
 body[data-flow-stage="auth"] .year-chapter,
+body[data-flow-stage="auth"] .locked-content-section,
 body[data-flow-stage="auth"] .site-footer,
 body[data-flow-stage="journey"] #years-hub,
 body[data-flow-stage="journey"] #timeline,
@@ -93,6 +99,51 @@ body[data-flow-stage="ctf"] #vault,
 body[data-flow-stage="ctf"] #final-message,
 body[data-flow-stage="ctf"] .site-footer {
   display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Gate stages always beat flow-complete visibility */
+body[data-flow-stage="welcome"].flow-complete #years-hub,
+body[data-flow-stage="welcome"].flow-complete #timeline,
+body[data-flow-stage="welcome"].flow-complete #next-year,
+body[data-flow-stage="welcome"].flow-complete .site-footer,
+body[data-flow-stage="auth"].flow-complete #years-hub,
+body[data-flow-stage="auth"].flow-complete #timeline,
+body[data-flow-stage="auth"].flow-complete #next-year,
+body[data-flow-stage="auth"].flow-complete .site-footer {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Welcome: only the announcement is on screen; scroll inside it if needed */
+body[data-flow-stage="welcome"] {
+  overflow: hidden !important;
+  height: 100vh;
+  height: 100dvh;
+}
+
+body[data-flow-stage="welcome"] #welcome {
+  display: flex !important;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  z-index: 5;
+}
+
+body[data-flow-stage="auth"] #auth {
+  display: flex !important;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  z-index: 5;
 }
 
 body.chrome-hidden .audio-controls,
@@ -115,11 +166,11 @@ body[data-flow-stage="journey"] #final-message.message-stage-active {
   pointer-events: auto !important;
 }
 
-/* Hub home after auth: years tabs + timeline + countdown */
-body.flow-complete #years-hub,
-body.flow-complete #timeline,
-body.flow-complete #next-year,
-body.flow-complete .site-footer {
+/* Hub home after auth ONLY when free stage */
+body.flow-complete[data-flow-stage="free"] #years-hub,
+body.flow-complete[data-flow-stage="free"] #timeline,
+body.flow-complete[data-flow-stage="free"] #next-year,
+body.flow-complete[data-flow-stage="free"] .site-footer {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
@@ -169,8 +220,8 @@ body.final-mission-complete.year-mission-active #vault {
   display: none !important;
 }
 
-body.flow-complete #welcome,
-body.flow-complete #auth {
+body.flow-complete[data-flow-stage="free"] #welcome,
+body.flow-complete[data-flow-stage="free"] #auth {
   display: none !important;
 }
 
