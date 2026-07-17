@@ -448,13 +448,22 @@ const CTFModule = (() => {
   function updateProgress() {
     const fill = document.getElementById('ctf-progress-fill');
     const text = document.getElementById('ctf-progress-text');
+    const totalMissions = CTF_QUESTIONS.length;
+
+    // Completed chapter: always show full 20 / 20
+    if (phase === 'done' || isFullyComplete()) {
+      if (fill) fill.style.width = '100%';
+      if (text) text.textContent = `Final Mission ${totalMissions} / ${totalMissions}`;
+      return;
+    }
+
     const range = getPhaseRange();
     const phaseSolved = solvedQuestions.filter((id) => id >= range.start && id <= range.end).length;
     const phaseTotal = range.end - range.start + 1;
 
     if (fill) fill.style.width = `${(phaseSolved / phaseTotal) * 100}%`;
     if (text) {
-      text.textContent = phase === 2 || phase === 'done'
+      text.textContent = phase === 2
         ? `Final Mission ${phaseSolved} / ${phaseTotal}`
         : `Mission ${phaseSolved} / ${phaseTotal}`;
     }
@@ -490,6 +499,8 @@ const CTFModule = (() => {
     gsap.fromTo('.archive-card', { opacity: 0, y: 30 }, {
       opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out',
     });
+
+    updateProgress();
   }
 
   function normalizeAnswer(str) {

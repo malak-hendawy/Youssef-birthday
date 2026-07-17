@@ -89,9 +89,6 @@ const YearsHub = (() => {
 
     syncTabSelection();
 
-    const hint = document.getElementById('years-hub-hint');
-    if (hint) hint.classList.add('hidden');
-
     if (scroll && typeof ScrollController !== 'undefined') {
       setTimeout(() => {
         ScrollController.scrollTo(`#year-${yearId}`, { duration: 1.2, offset: -8 });
@@ -121,9 +118,6 @@ const YearsHub = (() => {
     delete document.body.dataset.openYear;
     localStorage.removeItem(STORAGE_KEY);
     syncTabSelection();
-
-    const hint = document.getElementById('years-hub-hint');
-    if (hint) hint.classList.remove('hidden');
 
     window.dispatchEvent(new CustomEvent('years:closed'));
   }

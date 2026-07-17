@@ -177,14 +177,29 @@ body.flow-complete[data-flow-stage="free"] .site-footer {
   pointer-events: auto !important;
 }
 
-/* Immersive year mission — hide home chrome */
+/* Immersive year mission — home sections stay on home only */
 body.year-mission-active #years-hub,
 body.year-mission-active #timeline,
 body.year-mission-active #next-year,
 body.year-mission-active .site-footer,
 body.year-mission-active #welcome,
-body.year-mission-active #auth {
+body.year-mission-active #auth,
+body.year-mission-active.flow-complete #years-hub,
+body.year-mission-active.flow-complete #timeline,
+body.year-mission-active.flow-complete #next-year,
+body.year-mission-active.flow-complete .site-footer,
+body.year-mission-active.flow-complete[data-flow-stage="free"] #years-hub,
+body.year-mission-active.flow-complete[data-flow-stage="free"] #timeline,
+body.year-mission-active.flow-complete[data-flow-stage="free"] #next-year,
+body.year-mission-active.flow-complete[data-flow-stage="free"] .site-footer {
   display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
 }
 
 /* Year chapter only when a tab is open */
