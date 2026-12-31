@@ -405,3 +405,64 @@ h1,h2,h3 {font-weight:400;font-family:var(--serif);}
   .ready-message {font-size:16px;}
 }
 @media(max-width:350px) {.story-header {grid-template-columns:31px minmax(0,1fr) 31px;gap:3px;padding-inline:6px;}.story-header .menu-toggle,.story-header .sound-toggle {height:31px;width:31px;}.top-nav-link {font-size:10px;padding-inline:4px;}}
+
+/* Keep the entire story within the real layout viewport on iOS and small phones.
+   Desktop rules above remain intact; pinch-to-zoom remains available. */
+@media(max-width:760px){
+  :host {max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  .screen {overflow-x:hidden;overflow-y:auto;max-width:100%;touch-action:pan-y pinch-zoom;}
+  .page,.library,.wrap-experience,.wrap-scene,.wrap-ready,.wrap-intro,.romance-page,
+  .memories-page,.soundtrack-page,.final-letter,.wrap-top,.wrap-actions {min-width:0;max-width:100%;}
+  .page,.wrap-experience {padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .library {padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));}
+  .hero h1,.heading,.wrap-scene h1,.wrap-scene h2 {max-width:100%;overflow-wrap:break-word;}
+  .hero h1 {font-size:clamp(39px,10.5vw,75px);}
+  .book,.year,.counter div {min-width:0;}
+  .book h3,.book small,.year small,.year strong {max-width:100%;overflow-wrap:break-word;}
+  .book {padding-left:18px;padding-right:12px;aspect-ratio:auto;}
+  .book h3 {font-size:clamp(16px,4.8vw,25px);}
+  .counter {width:100%;gap:5px;}
+  .counter strong {font-size:clamp(22px,6.5vw,36px);}
+  .counter span {font-size:clamp(8px,2.1vw,10px);letter-spacing:.02em;}
+  .year small {justify-content:center;flex-wrap:wrap;font-size:clamp(9px,2.5vw,10px);letter-spacing:.06em;}
+  .timeline-item span {overflow-wrap:anywhere;min-width:0;}
+  .wrap-ready h1 {font-size:clamp(38px,10vw,70px);}
+  .wrap-scene h1,.wrap-scene h2 {font-size:clamp(36px,9.6vw,62px);}
+  .memory-heading {min-width:0;gap:9px;}
+  .memory-heading>span {font-size:clamp(70px,21vw,113px);flex:0 0 auto;}
+  .memory-heading h2 {font-size:clamp(28px,7.8vw,48px);min-width:0;}
+  .memory-view {min-height:0;max-height:65svh;}
+  .memory-video,.memory-image {max-width:100%;}
+  .wrap-top {min-width:0;gap:6px;}
+  .wrap-steps {min-width:40px;gap:4px;}
+  .record-stage {overflow:hidden;}
+  .vinyl {max-width:calc(100% - 28px);}
+  .track-row,.track-text,.track-text strong {min-width:0;overflow-wrap:anywhere;}
+  .love-note-paper,.final-letter {min-width:0;overflow-wrap:anywhere;}
+  .final-letter {padding:22px 18px;}
+  .wrap-actions button,.wrap-cta,.cta,.ghost {max-width:100%;white-space:normal;min-height:44px;}
+  .story-footer,.wrap-experience {padding-bottom:calc(42px + env(safe-area-inset-bottom,0px));}
+  .drawer {max-width:100%;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
+}
+@media(max-width:600px){
+  :host {--story-nav-height:calc(62px + env(safe-area-inset-top,0px));}
+  .story-header {padding-top:env(safe-area-inset-top,0px);padding-left:max(7px,env(safe-area-inset-left,0px));padding-right:max(7px,env(safe-area-inset-right,0px));grid-template-columns:36px minmax(0,1fr) 36px;gap:3px;}
+  .story-header .menu-toggle,.story-header .sound-toggle {width:36px;height:36px;}
+  .top-nav {width:100%;display:grid;grid-template-columns:.6fr 1.2fr 1.15fr;gap:2px;align-items:center;}
+  .top-nav-link {min-width:0;max-width:100%;font-size:clamp(10px,2.9vw,13px);padding:12px 3px;white-space:normal;line-height:1.25;text-align:center;}
+  .ready-checklist li {min-width:0;padding:10px 4px;}
+  .ready-checklist strong {overflow-wrap:break-word;}
+}
+@media(max-width:360px){
+  .page,.wrap-experience,.library {padding-left:12px;padding-right:12px;}
+  .book {min-height:205px;}
+  .counter strong {font-size:22px;}
+  .wrap-top {font-size:9px;}
+  .wrap-steps {gap:3px;}
+  .story-header {grid-template-columns:32px minmax(0,1fr) 32px;}
+  .story-header .menu-toggle,.story-header .sound-toggle {width:32px;height:32px;}
+}
+@media(max-width:950px) and (max-height:520px) {
+  .wrap-intro,.wrap-ready,.hero {min-height:0;}
+  .screen {overflow-x:hidden;overflow-y:auto;}
+}

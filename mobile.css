@@ -1,0 +1,59 @@
+/* Small-screen refinements for the original welcome, authentication and birthday.
+   The desktop layout and palettes are deliberately unchanged. */
+@media (max-width: 768px) {
+  html {max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body {width:100%;max-width:100%;overflow-x:hidden;}
+  #welcome,#auth,#years-hub,#timeline,#next-year,.year-chapter,.year-chapter>.section {
+    min-width:0;max-width:100%;overflow-wrap:break-word;
+  }
+  #welcome,.auth-overlay.auth-stage-active {
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+    padding-top:max(24px,env(safe-area-inset-top,0px));
+    padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));
+    overscroll-behavior-y:contain;
+  }
+  body.scroll-locked[data-flow-stage="welcome"],
+  body.scroll-locked[data-flow-stage="auth"] {touch-action:pan-y pinch-zoom;}
+  .welcome-bg {overflow:hidden;pointer-events:none;}
+  .welcome-content,.welcome-instructions,.auth-terminal,.terminal-body,.terminal-question,
+  .message-container,.message-container>*,.message-center,.message-letter,.music-player,
+  .ctf-container,.ctf-card,.ctf-archive,.archive-grid,.archive-card,.archive-card>*,
+  .ctf-reveal-content,.vault-container,.next-year-door,.year-chapter-bar {min-width:0;max-width:100%;}
+  .terminal-header {flex-wrap:wrap;gap:8px;}
+  .terminal-body {overflow-wrap:anywhere;}
+  .terminal-input,.ctf-input,#auth-input {font-size:16px!important;max-width:100%;min-width:0;}
+  .terminal-input-group {min-width:0;}
+  .auth-overlay.auth-stage-active {justify-content:safe center;}
+  .auth-terminal {flex:0 0 auto;}
+  .section-title,.welcome-title,.title-line,.title-name,.vault-title {max-width:100%;overflow-wrap:anywhere;}
+  .title-name {font-size:clamp(2.25rem,10.5vw,4rem);}
+  .section-title {text-wrap:balance;}
+  .btn,.btn-terminal {max-width:100%;white-space:normal;min-height:44px;}
+  .instruction-item {min-width:0;}
+  .instruction-item i {flex:0 0 20px;}
+  .year-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .year-tabs .year-tab {width:100%;min-width:0;max-width:100%;padding:1rem .5rem;}
+  .year-tabs .year-tab--infinity {grid-column:1/-1;}
+  .archive-grid {grid-template-columns:minmax(0,1fr);}
+  .archive-card,.ctf-card {padding:clamp(12px,4vw,20px);}
+  .archive-card audio,.archive-card video,.ctf-reveal-audio audio,.ctf-reveal-video video {max-width:100%;min-width:0;}
+  .message-container {grid-template-columns:minmax(0,1fr);}
+  .letter-body,.archive-card-question,.archive-card-answer,.ctf-reveal-message {overflow-wrap:anywhere;}
+  .year-chapter-bar {gap:8px;padding:10px 12px;}
+  .year-chapter-label {letter-spacing:.06em;min-width:0;}
+  .next-year-door,.vault-door {padding:24px 12px;}
+  .countdown {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%;min-width:0;}
+  .countdown-item {min-width:0;width:100%;padding:12px 2px;}
+  .countdown-separator {display:none;}
+  .countdown-value {font-size:clamp(20px,6vw,30px);}
+  .countdown-label {font-size:clamp(8px,2.3vw,11px);letter-spacing:.035em;}
+  .fullscreen-video {object-fit:contain;}
+  .audio-controls {bottom:calc(10px + env(safe-area-inset-bottom,0px));right:calc(10px + env(safe-area-inset-right,0px));}
+  .site-footer {padding-bottom:calc(65px + env(safe-area-inset-bottom,0px));}
+}
+/* Keep landscape phones and narrow browser windows scrollable, too. */
+@media (max-width: 950px) and (max-height: 520px) {
+  #welcome,.auth-overlay.auth-stage-active {justify-content:flex-start;min-height:0;padding-top:20px;padding-bottom:30px;}
+  body.scroll-locked[data-flow-stage="welcome"],body.scroll-locked[data-flow-stage="auth"] {touch-action:pan-y pinch-zoom;}
+}

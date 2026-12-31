@@ -38,7 +38,7 @@
   };
 
   const scriptUrl = document.currentScript.src;
-  const cssUrl = new URL('story.css?v=20261231wrap3', scriptUrl).href;
+  const cssUrl = new URL('story.css?v=20261231wrap4', scriptUrl).href;
   const dateKey = 'our_story_relationship_start';
   const categories = [
     { route:'home', label:'Home', icon:'⌂' },
@@ -51,6 +51,138 @@
   let host, root, screen, drawer, scrim, menu, sound, header, topNav;
   let active = false, route = 'home', scene = 0, memoryIndex=0, revealedNotes = new Set(), selectedNote = -1;
   let lockedElements = new Map(), drawerLastFocus = null;
+  // Each document starts at the original gate. History entries only restore
+  // authenticated screens within this visit, never on a new visit or reload.
+  const historyVisit = Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  let unlockedThisVisit=false, restoringHistory=false, birthdayChapter=false;
+  let wrapRun=0, runSequence=0, wrapRuns=new Map(), historyPage='welcome';
+  let historyScrollTimer=null;
+  const originalHistoryState = () => history.state && typeof history.state==='object' ? history.state : {};
+
+  function historyEntry(page=historyPage){
+    const old=originalHistoryState();
+    return {...old, ourStory:{visit:historyVisit,page,scene,memoryIndex,wrapRun,
+      birthdayChapter:page==='birthday'&&birthdayChapter,
+      scroll:page==='birthday'?window.scrollY:active?screen?.scrollTop||0:0}};
+  }
+  function rememberPosition(){
+    const state=history.state?.ourStory;
+    if(state?.visit!==historyVisit||state.page!==historyPage||restoringHistory)return;
+    try{history.replaceState(historyEntry(), '', location.href);}catch(_){}
+  }
+  function rememberPage(page, replace=false){
+    historyPage=page;
+    if(restoringHistory)return;
+    try{history[replace?'replaceState':'pushState'](historyEntry(page), '', location.href);}catch(_){}
+  }
+  function schedulePosition(){
+    if(restoringHistory)return;
+    clearTimeout(historyScrollTimer);
+    historyScrollTimer=setTimeout(rememberPosition,550);
+  }
+  function saveWrapRun(){
+    if(wrapRun)wrapRuns.set(wrapRun,{notes:new Set(revealedNotes),selectedNote});
+  }
+  function loadWrapRun(id){
+    const saved=wrapRuns.get(id);
+    wrapRun=id;revealedNotes=new Set(saved?.notes||[]);selectedNote=saved?.selectedNote??-1;
+  }
+  function beginWrapRun(){
+    wrapRun=++runSequence;scene=-1;memoryIndex=0;revealedNotes=new Set();selectedNote=-1;
+    saveWrapRun();
+  }
+  function showHistoryGate(page){
+    if(route==='celebration'){screen.querySelector('video')?.pause();saveWrapRun();leaveWrapAudio();}
+    if(birthdayChapter)resetBirthdayIfNeeded();
+    closeMenu(false);setUnderlyingInert(false);
+    birthdayChapter=false;active=false;host.style.display='none';header.hidden=true;screen.hidden=true;
+    document.documentElement.classList.remove('story-nav-active');
+    bgAudio()?.pause();
+    const body=document.body,welcome=document.getElementById('welcome'),auth=document.getElementById('auth');
+    if(typeof gsap!=='undefined'){gsap.killTweensOf(welcome);gsap.killTweensOf(auth);}
+    body.classList.remove('authenticated','year-mission-active','year-chapter-open','flow-complete','chrome-hidden');
+    const start=document.getElementById('start-mission-btn');if(start)start.disabled=false;
+    document.getElementById('auth-question-block')?.classList.remove('hidden');
+    document.getElementById('auth-result')?.classList.add('hidden');
+    document.getElementById('auth-success')?.classList.add('hidden');
+    const input=document.getElementById('auth-input');if(input){input.value='';input.blur();}
+    welcome?.style.removeProperty('opacity');auth?.style.removeProperty('opacity');
+    if(page==='welcome'){
+      auth?.classList.add('hidden');auth?.classList.remove('auth-stage-active','revealed');
+      welcome?.classList.remove('hidden');
+      ScrollController.setStage(ScrollController.STAGES.WELCOME);
+    }else{
+      welcome?.classList.add('hidden');welcome?.classList.remove('welcome-stage-scroll');
+      ScrollController.setStage(ScrollController.STAGES.AUTH);
+      auth?.classList.remove('hidden','hidden-section');auth?.classList.add('auth-stage-active','revealed');
+    }
+    document.title='Agent Toti — Birthday Mission';
+  }
+  function restoreHistory(event){
+    const state=event.state?.ourStory;
+    if(!state||state.visit!==historyVisit)return;
+    clearTimeout(historyScrollTimer);restoringHistory=true;
+    try{
+      historyPage=state.page;
+      if(state.page==='welcome'||state.page==='auth'){showHistoryGate(state.page);return;}
+      if(!unlockedThisVisit)return;
+      if(!active){
+        document.body.classList.add('authenticated');
+        ScrollController.enableFreeScroll();ScrollController.revealHub();
+        active=true;host.style.display='block';header.hidden=false;menu.hidden=false;
+        document.documentElement.classList.add('story-nav-active');
+        if(typeof AudioManager!=='undefined')AudioManager.playBgMusic();
+      }
+      if(route==='celebration'){screen.querySelector('video')?.pause();saveWrapRun();}
+      if(state.page==='celebration'){
+        loadWrapRun(state.wrapRun);
+        scene=Math.max(-1,Math.min(4,Number(state.scene)||0));
+        if(scene===4&&!allNotesOpened())scene=3;
+        memoryIndex=Math.max(0,Math.min(memories.length-1,Number(state.memoryIndex)||0));
+        if(route==='celebration'&&scene!==2&&activeTrack!==0)selectTrack(0);
+      }
+      // Reopen an archived birthday chapter without replaying the intro on Forward.
+      if(state.page==='birthday'&&state.birthdayChapter){
+        if(route!=='birthday'||!birthdayChapter){
+          navigate('birthday',false,false);
+          birthdayChapter=true;
+          if(typeof beginYearMissionAfterVideo==='function')beginYearMissionAfterVideo();
+          else window.MissionFlow?.enterYearChapter?.(2026);
+        }
+      }else{
+        navigate(state.page,false,false,true);
+      }
+      const want=state.scroll||0;
+      requestAnimationFrame(()=>{
+        if(historyPage!==state.page)return;
+        if(state.page==='birthday')window.scrollTo({top:want,behavior:'instant'});
+        else screen.scrollTo({top:want,behavior:'instant'});
+      });
+    }finally{restoringHistory=false;}
+  }
+  function initHistory(){
+    try{history.scrollRestoration='manual';}catch(_){}
+    rememberPage('welcome',true);
+    window.addEventListener('popstate',restoreHistory);
+    screen.addEventListener('scroll',schedulePosition,{passive:true});
+    window.addEventListener('scroll',schedulePosition,{passive:true});
+    const flow=window.MissionFlow;
+    if(flow){
+      const enter=flow.enterYearChapter,exit=flow.exitYearChapter;
+      flow.enterYearChapter=function(year){
+        if(active&&route==='birthday'&&year===2026&&!birthdayChapter){
+          rememberPosition();birthdayChapter=true;rememberPage('birthday');
+        }
+        return enter?.apply(this,arguments);
+      };
+      flow.exitYearChapter=function(){
+        if(active&&route==='birthday'&&birthdayChapter&&!restoringHistory){
+          rememberPosition();birthdayChapter=false;rememberPage('birthday');
+        }
+        return exit?.apply(this,arguments);
+      };
+    }
+  }
   const memories = [{"type":"image","src":"assets/wrap2027-memory-01.webp","thumb":"assets/wrap2027-thumb-01.jpg"},{"type":"video","src":"assets/wrap2027-memory-02.mp4","thumb":"assets/wrap2027-thumb-02.jpg"},{"type":"image","src":"assets/wrap2027-memory-03.webp","thumb":"assets/wrap2027-thumb-03.jpg"},{"type":"video","src":"assets/wrap2027-memory-04.mp4","thumb":"assets/wrap2027-thumb-04.jpg"},{"type":"image","src":"assets/wrap2027-memory-05.webp","thumb":"assets/wrap2027-thumb-05.jpg"},{"type":"video","src":"assets/wrap2027-memory-06.mp4","thumb":"assets/wrap2027-thumb-06.jpg"},{"type":"image","src":"assets/wrap2027-memory-07.webp","thumb":"assets/wrap2027-thumb-07.jpg"},{"type":"video","src":"assets/wrap2027-memory-08.mp4","thumb":"assets/wrap2027-thumb-08.jpg"},{"type":"image","src":"assets/wrap2027-memory-09.webp","thumb":"assets/wrap2027-thumb-09.jpg"},{"type":"video","src":"assets/wrap2027-memory-10.mp4","thumb":"assets/wrap2027-thumb-10.jpg"},{"type":"image","src":"assets/wrap2027-memory-11.webp","thumb":"assets/wrap2027-thumb-11.jpg"},{"type":"video","src":"assets/wrap2027-memory-12.mp4","thumb":"assets/wrap2027-thumb-12.jpg"},{"type":"image","src":"assets/wrap2027-memory-13.webp","thumb":"assets/wrap2027-thumb-13.jpg"},{"type":"video","src":"assets/wrap2027-memory-14.mp4","thumb":"assets/wrap2027-thumb-14.jpg"},{"type":"image","src":"assets/wrap2027-memory-15.webp","thumb":"assets/wrap2027-thumb-15.jpg"},{"type":"video","src":"assets/wrap2027-memory-16.mp4","thumb":"assets/wrap2027-thumb-16.jpg"},{"type":"image","src":"assets/wrap2027-memory-17.webp","thumb":"assets/wrap2027-thumb-17.jpg"},{"type":"video","src":"assets/wrap2027-memory-18.mp4","thumb":"assets/wrap2027-thumb-18.jpg"},{"type":"image","src":"assets/wrap2027-memory-19.webp","thumb":"assets/wrap2027-thumb-19.jpg"},{"type":"video","src":"assets/wrap2027-memory-20.mp4","thumb":"assets/wrap2027-thumb-20.jpg"},{"type":"image","src":"assets/wrap2027-memory-21.webp","thumb":"assets/wrap2027-thumb-21.jpg"},{"type":"video","src":"assets/wrap2027-memory-22.mp4","thumb":"assets/wrap2027-thumb-22.jpg"},{"type":"image","src":"assets/wrap2027-memory-23.webp","thumb":"assets/wrap2027-thumb-23.jpg"},{"type":"video","src":"assets/wrap2027-memory-24.mp4","thumb":"assets/wrap2027-thumb-24.jpg"},{"type":"image","src":"assets/wrap2027-memory-25.webp","thumb":"assets/wrap2027-thumb-25.jpg"},{"type":"video","src":"assets/wrap2027-memory-26.mp4","thumb":"assets/wrap2027-thumb-26.jpg"},{"type":"video","src":"assets/wrap2027-memory-27.mp4","thumb":"assets/wrap2027-thumb-27.jpg"}];
   const tracks = [
     {title:'Lovesong',artist:'Adele',src:'assets/wrap2027-lovesong.mp3'},
@@ -117,8 +249,11 @@
   }
   function nextNewYear(now = new Date()) {
     const localYear = Number(new Intl.DateTimeFormat('en',{timeZone:config.timeZone,year:'numeric'}).format(now));
-    // Midnight on Jan 1 is UTC+02:00 in Cairo.
-    return {year:localYear+1, time:Date.parse((localYear+1)+'-01-01T00:00:00+02:00')};
+    // Cairo midnight is UTC+02:00 in January. Keep the just-finished
+    // year at 00:00:00:00 for its first minute, then target next January.
+    const midnight = Date.parse(localYear+'-01-01T00:00:00+02:00');
+    const year = +now>=midnight && +now<midnight+60000 ? localYear : localYear+1;
+    return {year,time:Date.parse(year+'-01-01T00:00:00+02:00')};
   }
   function values(milliseconds) {
     const seconds = Math.max(0,Math.floor(milliseconds/1000));
@@ -141,10 +276,11 @@
       setCounter('love',values(Date.now()-Date.parse(relationshipStart+'T00:00:00+02:00')));
     }
     if (route==='newyear') {
-      const target=nextNewYear();
+      const now=new Date();
+      const target=nextNewYear(now);
       const label=root.getElementById('newyear-target');
       if (label) label.textContent='Counting down to 1 January '+target.year;
-      setCounter('newyear',values(target.time-Date.now()));
+      setCounter('newyear',values(Math.ceil((target.time-+now)/1000)*1000));
     }
     syncSound();
   }
@@ -269,21 +405,23 @@
     video.play().catch(()=>{/* Native play controls remain available if autoplay is blocked. */});
   }
   function setMemory(index){
-    if(!Number.isInteger(index)||index<0||index>=memories.length||scene!==1)return;
+    if(!Number.isInteger(index)||index<0||index>=memories.length||scene!==1||index===memoryIndex)return;
+    rememberPosition();
     screen.querySelector('video')?.pause();memoryIndex=index;
     root.getElementById('memory-content').innerHTML=memoryDisplay();
-    playCurrentMemory();
+    playCurrentMemory();rememberPage('celebration');
   }
   function setScene(index){
-    if(!Number.isInteger(index)||index<0||index>4)return;
+    if(!Number.isInteger(index)||index<0||index>4||index===scene)return;
+    rememberPosition();
     if(index===4&&!allNotesOpened())return;
     if(scene===2&&index!==2&&activeTrack!==0)selectTrack(0);
     screen.querySelector('video')?.pause();
-    scene=index;renderCelebration();
+    scene=index;renderCelebration();rememberPage('celebration');
   }
   function openNote(i, clicked) {
     if(!Number.isInteger(i)||i<0||i>=config.notes.length||scene!==3)return;
-    selectedNote=i;revealedNotes.add(i);
+    selectedNote=i;revealedNotes.add(i);saveWrapRun();
     const paper=root.getElementById('love-note-paper');
     const title=root.getElementById('current-note-title');title.textContent=noteTitles[i];title.hidden=false;
     root.getElementById('current-note').textContent=config.notes[i];
@@ -327,7 +465,7 @@
       #timeline-track .timeline-item--infinity .timeline-year{font-size:37px!important;color:#a6effc!important}
       #timeline-track .timeline-item--infinity .timeline-label{color:#a6effc!important}
       #timeline .timeline-scroll-hint{display:none!important}
-      @media(max-width:600px){html.story-nav-active{--story-nav-height:62px}html.story-nav-active #years-hub{padding-top:calc(var(--story-nav-height) + 28px)!important}#timeline-track .timeline-item{grid-template-columns:68px minmax(0,1fr)!important;gap:10px!important;padding:13px 8px!important}}
+      @media(max-width:600px){html.story-nav-active{--story-nav-height:calc(62px + env(safe-area-inset-top,0px))}html.story-nav-active #years-hub{padding-top:calc(var(--story-nav-height) + 28px)!important}#timeline-track .timeline-item{grid-template-columns:68px minmax(0,1fr)!important;gap:10px!important;padding:13px 8px!important}}
       #year-tabs .year-tab--infinity{opacity:1!important;border:1px solid rgba(42,208,235,.45);background:rgba(15,66,83,.25);color:#88e6f3;cursor:default}
       #year-tabs .year-tab--infinity .year-tab-year{font-family:Georgia,serif;color:#88e6f3}
       #year-tabs .year-tab--infinity .year-tab-status{color:#88e6f3}
@@ -354,21 +492,33 @@
     watcher.observe(document.body,{attributes:true,attributeFilter:['class','data-flow-stage']});
     const auth=document.getElementById('auth');
     if(auth) watcher.observe(auth,{attributes:true,attributeFilter:['class']});
+    initHistory();
     checkAuthenticated();
-    setInterval(updateClock,1000);
+    // Recalculate from the clock rather than subtracting ticks, including after
+    // an iPhone wakes up or returns from another tab.
+    function tick(){updateClock();setTimeout(tick,1000-Date.now()%1000);}
+    tick();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateClock();});
+    window.addEventListener('pageshow',updateClock);
+    document.getElementById('intro-video-fullscreen')?.addEventListener('play',event=>{
+      if(active&&(route!=='birthday'||!birthdayChapter))event.currentTarget.pause();
+    });
   }
 
   function checkAuthenticated() {
-    if(active) return;
+    if(active||restoringHistory) return;
+    if(document.body.dataset.flowStage==='auth'&&historyPage==='welcome'){
+      rememberPosition();rememberPage('auth');
+    }
     // AuthModule sets the authenticated class before the success animation.
     // Wait for the original main.js to finish its transition and unlock scrolling.
     const body=document.body;
     if(body.classList.contains('authenticated') &&
        body.dataset.flowStage==='free' &&
        document.getElementById('auth')?.classList.contains('hidden')) {
-      active=true;
+      active=true;unlockedThisVisit=true;
       host.style.display='block'; header.hidden=false; menu.hidden=false; document.documentElement.classList.add('story-nav-active');
-      navigate('home',false);
+      navigate('home',false,true,true);
     }
   }
   function setUnderlyingInert(shouldLock) {
@@ -401,14 +551,19 @@
       // Avoid playing archived media behind the new screens.
       document.getElementById('year-2026')?.querySelectorAll('audio,video').forEach(el=>{try{el.pause();}catch(_){}});
       if(typeof AudioManager!=='undefined') AudioManager.releaseCtfMedia?.();
-      window.MissionFlow?.exitYearChapter?.();
+      // Kill any pending intro fade before leaving the birthday archive.
+      if(typeof gsap!=='undefined')gsap.killTweensOf(document.getElementById('fullscreen-video-stage'));
+      const wasRestoring=restoringHistory;restoringHistory=true;
+      try{window.MissionFlow?.exitYearChapter?.();}finally{restoringHistory=wasRestoring;}
+      birthdayChapter=false;
     }
   }
-  function navigate(to,focus=true) {
+  function navigate(to,focus=true,record=true,force=false) {
     if(!active || !['home','birthday','newyear','celebration'].includes(to)) return;
-    if(to===route && to!=='celebration'&& !screen.hidden){closeMenu();return;}
-    if(route==='birthday' && to!=='birthday') resetBirthdayIfNeeded();
-    if(route==='celebration'&&to!=='celebration'){screen.querySelector('video')?.pause();leaveWrapAudio();}
+    if(!force&&to===route&&to!=='celebration'&&(!screen.hidden||(to==='birthday'&&!birthdayChapter))){closeMenu();return;}
+    if(record)rememberPosition();
+    if(route==='birthday' && (to!=='birthday'||birthdayChapter)) resetBirthdayIfNeeded();
+    if(route==='celebration'&&to!=='celebration'){screen.querySelector('video')?.pause();saveWrapRun();leaveWrapAudio();}
     if(to==='celebration'&&route!=='celebration')enterWrapAudio();
     if(to!=='celebration'){delete host.dataset.wrapStage;delete screen.dataset.wrapStage;}
     closeMenu(false);
@@ -422,7 +577,7 @@
       else b.removeAttribute('aria-current');
     });
     if(to==='birthday') {
-      screen.hidden=true; setUnderlyingInert(false);
+      birthdayChapter=false;screen.hidden=true; setUnderlyingInert(false);
       document.title="Toti's Birthday — A Little Place Called Us";
       window.MissionFlow?.enterYearsHub?.();
       addBirthdayInfinity();
@@ -436,6 +591,7 @@
       if(focus) screen.querySelector('h1,h2')?.focus({preventScroll:true});
     }
     updateClock();
+    if(record)rememberPage(to);
   }
   function showMenu() {
     if(!active) return;
@@ -474,7 +630,7 @@
     if(b.dataset.go) {navigate(b.dataset.go);return;}
     if(b.dataset.scroll) {root.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:'smooth',block:'start'});return;}
     if(b.dataset.year!==undefined && config.openNewYears.includes(Number(b.dataset.year))) {
-      scene=-1; memoryIndex=0; revealedNotes=new Set(); selectedNote=-1; navigate('celebration');return;
+      rememberPosition();beginWrapRun();navigate('celebration');return;
     }
     if(b.dataset.next!==undefined){setScene(scene+1);return;}
     if(b.dataset.prev!==undefined){setScene(scene-1);return;}
