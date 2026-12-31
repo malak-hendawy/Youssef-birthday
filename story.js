@@ -190,6 +190,11 @@
     host.setAttribute('data-lenis-prevent','');
     Object.assign(host.style,{position:'fixed',inset:'0',zIndex:'2147483600',pointerEvents:'none',display:'none'});
     document.body.appendChild(host);
+    // The story has its own scroll container; hide the original page's scrollbars
+    // while it is covered, without changing the birthday page's own styles.
+    const overflowStyle=document.createElement('style');
+    overflowStyle.textContent='html.story-overlay-active,html.story-overlay-active body{overflow:hidden!important}';
+    document.head.appendChild(overflowStyle);
     root=host.attachShadow({mode:'open'});
     root.innerHTML='<link rel="stylesheet" href="'+cssUrl+'"><div class="screen" id="story-screen" data-lenis-prevent hidden></div>'+
       '<button class="menu-toggle" id="story-menu" type="button" aria-label="Open navigation" aria-controls="story-drawer" aria-expanded="false" hidden><span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span></button>'+
@@ -228,6 +233,7 @@
     }
   }
   function setUnderlyingInert(shouldLock) {
+    document.documentElement.classList.toggle('story-overlay-active',shouldLock);
     if (shouldLock) {
       for (const el of document.body.children) {
         if(el===host || el.tagName==='SCRIPT' || lockedElements.has(el)) continue;
