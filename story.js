@@ -13,7 +13,7 @@
     relationshipStart: "2025-11-02",
     firstYear: 2026,
     lastYear: 2035,
-    openNewYears: [2026],
+    openNewYears: [2026, 2027],
     timeZone: 'Africa/Cairo',
     notes: [
       "My Toti, if I could give you one little gift every day of the coming year, it would be the chance to see yourself through my eyes. You would see someone who makes me want to smile even on my most ordinary days, someone whose happiness matters to me as much as my own. I hope you know that I am proud of you, not only when you succeed, but also when you keep trying even though things are hard. I love the person you are, the person you are becoming, and every little part of you in between. Please never forget that.",
@@ -38,19 +38,66 @@
   };
 
   const scriptUrl = document.currentScript.src;
-  const cssUrl = new URL('story.css?v=20261231c', scriptUrl).href;
+  const cssUrl = new URL('story.css?v=20261231wrap', scriptUrl).href;
   const dateKey = 'our_story_relationship_start';
   const categories = [
     { route:'home', label:'Home', icon:'⌂' },
     { route:'birthday', label:"Toti's Birthday", icon:'♛' },
-    { route:'newyear', label:'New Chapter with Toti', icon:'✧' },
+    { route:'newyear', label:'Year Wrap', icon:'✧' },
     { route:'anniversary', label:'Our Anniversary', icon:'♡', locked:true },
     { route:'adventures', label:'Our Adventures', icon:'✦', locked:true }
   ];
   const yearList = Array.from({length:config.lastYear-config.firstYear+1}, (_,i)=>config.firstYear+i);
   let host, root, screen, drawer, scrim, menu, sound;
-  let active = false, route = 'home', scene = 0, wished = false, revealedNotes = new Set(), selectedNote = -1;
+  let active = false, route = 'home', scene = 0, memoryIndex=0, revealedNotes = new Set(), selectedNote = -1;
   let lockedElements = new Map(), drawerLastFocus = null;
+  const memories = [{"type":"image","src":"assets/wrap2027-memory-01.webp","thumb":"assets/wrap2027-thumb-01.jpg"},{"type":"video","src":"assets/wrap2027-memory-02.mp4","thumb":"assets/wrap2027-thumb-02.jpg"},{"type":"image","src":"assets/wrap2027-memory-03.webp","thumb":"assets/wrap2027-thumb-03.jpg"},{"type":"video","src":"assets/wrap2027-memory-04.mp4","thumb":"assets/wrap2027-thumb-04.jpg"},{"type":"image","src":"assets/wrap2027-memory-05.webp","thumb":"assets/wrap2027-thumb-05.jpg"},{"type":"video","src":"assets/wrap2027-memory-06.mp4","thumb":"assets/wrap2027-thumb-06.jpg"},{"type":"image","src":"assets/wrap2027-memory-07.webp","thumb":"assets/wrap2027-thumb-07.jpg"},{"type":"video","src":"assets/wrap2027-memory-08.mp4","thumb":"assets/wrap2027-thumb-08.jpg"},{"type":"image","src":"assets/wrap2027-memory-09.webp","thumb":"assets/wrap2027-thumb-09.jpg"},{"type":"video","src":"assets/wrap2027-memory-10.mp4","thumb":"assets/wrap2027-thumb-10.jpg"},{"type":"image","src":"assets/wrap2027-memory-11.webp","thumb":"assets/wrap2027-thumb-11.jpg"},{"type":"video","src":"assets/wrap2027-memory-12.mp4","thumb":"assets/wrap2027-thumb-12.jpg"},{"type":"image","src":"assets/wrap2027-memory-13.webp","thumb":"assets/wrap2027-thumb-13.jpg"},{"type":"video","src":"assets/wrap2027-memory-14.mp4","thumb":"assets/wrap2027-thumb-14.jpg"},{"type":"image","src":"assets/wrap2027-memory-15.webp","thumb":"assets/wrap2027-thumb-15.jpg"},{"type":"video","src":"assets/wrap2027-memory-16.mp4","thumb":"assets/wrap2027-thumb-16.jpg"},{"type":"image","src":"assets/wrap2027-memory-17.webp","thumb":"assets/wrap2027-thumb-17.jpg"},{"type":"video","src":"assets/wrap2027-memory-18.mp4","thumb":"assets/wrap2027-thumb-18.jpg"},{"type":"image","src":"assets/wrap2027-memory-19.webp","thumb":"assets/wrap2027-thumb-19.jpg"},{"type":"video","src":"assets/wrap2027-memory-20.mp4","thumb":"assets/wrap2027-thumb-20.jpg"},{"type":"image","src":"assets/wrap2027-memory-21.webp","thumb":"assets/wrap2027-thumb-21.jpg"},{"type":"video","src":"assets/wrap2027-memory-22.mp4","thumb":"assets/wrap2027-thumb-22.jpg"},{"type":"image","src":"assets/wrap2027-memory-23.webp","thumb":"assets/wrap2027-thumb-23.jpg"},{"type":"video","src":"assets/wrap2027-memory-24.mp4","thumb":"assets/wrap2027-thumb-24.jpg"},{"type":"image","src":"assets/wrap2027-memory-25.webp","thumb":"assets/wrap2027-thumb-25.jpg"},{"type":"video","src":"assets/wrap2027-memory-26.mp4","thumb":"assets/wrap2027-thumb-26.jpg"},{"type":"video","src":"assets/wrap2027-memory-27.mp4","thumb":"assets/wrap2027-thumb-27.jpg"}];
+  const tracks = [
+    {title:'Lovesong',artist:'Adele',src:'assets/wrap2027-lovesong.mp3'},
+    {title:"It's Been a Long, Long Time",artist:'Our website soundtrack',src:'assets/sounds/website sound.mp3'},
+    {title:'بعتيني ليه',artist:'A song from our birthday memories',src:'assets/audio/ctf/be3teny leh.mp3'}
+  ];
+  const noteTitles=['You are my favorite person','The little things','Thank you, my love','Your heart is safe with me','I am so proud of you','The day our story began','Always choosing us'];
+  let originalAudio=null, activeTrack=0, lovesongTime=0, audioGeneration=0;
+  const pad=n=>String(n).padStart(2,'0');
+  function assetPath(path) { return new URL(path.split('/').map(encodeURIComponent).join('/'),scriptUrl).href; }
+  function bgAudio(){return document.getElementById('bg-music');}
+  function switchAudio(src,time=0) {
+    const a=bgAudio(); if(!a)return;
+    const generation=++audioGeneration;
+    a.pause(); a.src=src; a.loop=true;
+    const restore=()=>{if(generation!==audioGeneration)return;try {a.currentTime=Math.min(time, Math.max(0,(a.duration||Infinity)-.05));} catch(_){}};
+    a.addEventListener('loadedmetadata',restore,{once:true}); a.load(); if(a.readyState>=1)restore();
+    a.play().catch(()=>{});
+  }
+  function enterWrapAudio(){
+    const a=bgAudio(); if(!a || originalAudio)return;
+    originalAudio={src:a.currentSrc||a.src,time:a.currentTime,loop:a.loop};
+    activeTrack=0; lovesongTime=0; switchAudio(assetPath(tracks[0].src),0);
+  }
+  function selectTrack(i){
+    const a=bgAudio();
+    if(!a || !originalAudio || tracks[i]===undefined)return;
+    if(i!==activeTrack){
+      if(activeTrack===0)lovesongTime=a.currentTime;
+      activeTrack=i; switchAudio(assetPath(tracks[i].src),i===0?lovesongTime:0);
+    } else a.play().catch(()=>{});
+    syncTrackButtons();
+  }
+  function leaveWrapAudio(){
+    const a=bgAudio(); if(!a||!originalAudio)return;
+    const old=originalAudio;originalAudio=null;activeTrack=0;
+    switchAudio(old.src,old.time);a.loop=old.loop;
+  }
+  function syncTrackButtons(){
+    screen?.querySelectorAll('[data-track]').forEach(el=>{
+      const on=Number(el.dataset.track)===activeTrack;
+      el.setAttribute('aria-pressed',String(on));el.classList.toggle('playing',on);
+      const icon=el.querySelector('.track-play');if(icon)icon.textContent=on?'♫':'▶';
+      const status=el.querySelector('.track-status');if(status)status.textContent=on?(bgAudio()?.muted?'Muted':'Playing'):'Play';
+    });
+  }
+
   let relationshipStart = config.relationshipStart;
 
   function savedDate() {
@@ -126,7 +173,7 @@
       '<section class="library" id="story-library"><div class="library-inner"><p class="eyebrow">Our little library</p><h2 class="heading">The Chapters of Us</h2><p class="sub">Some chapters are written. Others are waiting for us.</p>'+
       '<div class="books">'+
       book('birthday',"Toti’s Birthday",'♛','13 July 2026','#1b2c43','#0b1425','#7ddbea')+
-      book('newyear','New Chapter with Toti','✧','31 December 2026','#78364f','#41182b','#f3d5a6')+
+      book('newyear','Year Wrap','✧','2026 → 2027','#244a37','#101c15','#c2f690')+
       book('anniversary','Our Anniversary','♡','Coming soon','#b18c92','#86636f','#fff2e6',true)+
       book('adventures','Our Adventures','✦','Coming soon','#889784','#586c5d','#fff2e6',true)+
       '</div></div></section><footer class="story-footer">Our story is still being written…<br>Made with love, by Malak ♡</footer>';
@@ -146,25 +193,44 @@
   function renderNewYear() {
     const cards=yearList.map(year=>{
       const open=config.openNewYears.includes(year);
-      return '<button type="button" class="year" '+(open?'data-year="'+year+'"':'disabled')+'><strong>'+year+'</strong><small>'+(open?'♡ Open':'🔒 Soon')+'</small></button>';
+      const label=year===2026?'2026 memories':year===2027?'Welcome 2027':'Coming soon';
+      return '<button type="button" class="year" '+(open?'data-year="'+year+'"':'disabled')+'><strong>'+year+'</strong><small>'+label+'</small></button>';
     }).join('');
     const infinityCard='<div class="year year-forever" aria-label="Infinity — Forever together"><strong>∞</strong><small>Forever together</small></div>';
     const timeline=yearList.concat('∞').map((year,i)=>
       '<div class="timeline-item" role="listitem"><strong>'+year+'</strong><i aria-hidden="true"></i><span>'+(['Our first chapter','A new chapter','More of us','Always you'][i]|| (year==='∞'?'Forever':'Yet to be written'))+'</span></div>'
     ).join('');
-    screen.innerHTML='<main class="page ny-page">'+starField()+
-      '<div class="ny-intro"><span class="star-big" aria-hidden="true">✧</span><p class="eyebrow">Another year, still you</p><h1 class="heading" tabindex="-1">New Chapter <em>with Toti.</em></h1><p class="sub">Every year begins with the same wish — you.</p></div>'+
-      '<section class="section"><h2 class="heading">Our Years Together</h2><p class="sub">From 2026 to forever.</p><div class="years">'+cards+infinityCard+'</div></section>'+
+    screen.innerHTML='<main class="page ny-page wrap-hub"><div class="ny-intro wrap-hub-intro"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><p class="eyebrow">Y &amp; M · A year worth remembering</p><h1 class="heading" tabindex="-1">Year <em>Wrap.</em></h1><p class="sub">Our memories, our songs, and all the love in between.</p><button type="button" class="wrap-cta" data-year="2027">Open our 2026 → 2027 Wrap <span>→</span></button></div>'+
+      '<section class="section"><h2 class="heading">Our Years Together</h2><p class="sub">From 2026 to forever. Our 2026 memories welcome us into 2027.</p><div class="years">'+cards+infinityCard+'</div></section>'+
       '<section class="section"><h2 class="heading">Timeline of Us</h2><p class="sub">From the beginning of our story to infinity.</p><div class="timeline" role="list" aria-label="New Year timeline">'+timeline+'</div><p class="date-line">Every year, and all the years after. ♡</p></section>'+
       '<section class="section"><p class="eyebrow">Until our next chapter</p><h2 class="heading">Another Year, <em>Still You.</em></h2><p class="sub" id="newyear-target"></p><div class="countdown-wrap"><div class="hourglass" aria-hidden="true">⌛</div>'+counterMarkup('newyear')+'<p class="date-line">A thousand new memories waiting for us.</p></div></section>'+
       '</main><footer class="story-footer">With you, every year is a new beginning ♡</footer>';
   }
 
   function noteJar() {
-    const positions=[[31,105,-16],[104,125,10],[125,69,-15],[45,52,16],[87,30,-18],[12,76,8],[133,111,16]];
-    return '<div class="jar"><div class="jar-lid"></div><div class="jar-glass">'+positions.map((p,i)=>
-      '<button type="button" class="jar-note '+(revealedNotes.has(i)?'read':'')+'" style="left:'+p[0]+'px;top:'+p[1]+'px;transform:rotate('+p[2]+'deg)" data-note="'+i+'" aria-label="Open love note '+(i+1)+'" aria-pressed="'+(selectedNote===i)+'">'+(revealedNotes.has(i)?'♡':'✉')+'</button>'
-    ).join('')+'</div></div>';
+    const positions=[[29,23,-12],[68,23,10],[19,49,8],[49,49,-11],[79,49,9],[30,76,-8],[69,76,10]];
+    return '<div class="love-jar" aria-label="Seven love letters"><div class="glass-lid"><i></i></div><div class="jar-ribbon"><span></span><b>Y&amp;M</b></div><div class="glass-body">'+positions.map((p,i)=>
+      '<button type="button" class="love-envelope '+(revealedNotes.has(i)?'read':'')+'" style="--left:'+p[0]+'%;--top:'+p[1]+'%;--angle:'+p[2]+'deg" data-note="'+i+'" aria-label="Open love note '+(i+1)+'" aria-pressed="'+(selectedNote===i)+'"><span>'+(revealedNotes.has(i)?'♡':'♥')+'</span><small>'+pad(i+1)+'</small></button>'
+    ).join('')+'</div><div class="jar-base"></div></div>';
+  }
+
+  function wrapIntro() {
+    return '<div class="wrap-intro"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><span class="wrap-monogram">Y &amp; M</span><div class="wrap-year">2026</div><h1 tabindex="-1">Our Year<br><em>Wrapped.</em></h1><p class="wrap-kicker">A YEAR WORTH REMEMBERING</p><button type="button" class="wrap-cta" data-next>Begin our story <span>→</span></button></div>';
+  }
+  function memoryDisplay(){
+    const m=memories[memoryIndex];
+    const media=m.type==='video'?'<video class="memory-video" src="'+assetPath(m.src)+'" poster="'+assetPath(m.thumb)+'" controls muted playsinline preload="metadata" aria-label="Memory '+(memoryIndex+1)+'"></video>':'<img class="memory-image" src="'+assetPath(m.src)+'" alt="Youssef and Malak’s memory '+(memoryIndex+1)+'" decoding="async">';
+    const from=Math.min(Math.max(0,memoryIndex-2),memories.length-5);
+    return '<div class="memory-view">'+media+'<button type="button" class="memory-nav memory-prev" data-memory-prev aria-label="Previous memory" '+(memoryIndex===0?'disabled':'')+'>‹</button><button type="button" class="memory-nav memory-next" data-memory-next aria-label="Next memory" '+(memoryIndex===memories.length-1?'disabled':'')+'>›</button></div><div class="memory-thumbs">'+memories.slice(from,from+5).map((x,j)=>'<button type="button" class="memory-thumb '+(j+from===memoryIndex?'active':'')+'" data-memory="'+(j+from)+'" aria-label="View memory '+(j+from+1)+'" aria-pressed="'+(j+from===memoryIndex)+'"><img alt="" src="'+assetPath(x.thumb)+'" loading="lazy">'+(x.type==='video'?'<span>▶</span>':'')+'</button>').join('')+'</div><div class="memory-count"><strong>'+pad(memoryIndex+1)+' / '+memories.length+'</strong><div class="memory-meter"><i style="width:'+((memoryIndex+1)/memories.length*100)+'%"></i></div></div>';
+  }
+  function memoryPage(){
+    return '<div class="memories-page"><div class="memory-heading"><span>27</span><h2 tabindex="-1">Memories<br><em>for 2027.</em></h2></div><p class="wrap-small">27 little pieces of our 2026.</p><div id="memory-content">'+memoryDisplay()+'</div><div class="wrap-actions"><button type="button" class="wrap-outline" data-prev>← Back</button><button type="button" class="wrap-cta" data-next>Our soundtrack <span>→</span></button></div></div>';
+  }
+  function trackPage(){
+    return '<div class="soundtrack-page"><p class="wrap-kicker">THE SONGS THAT SOUND LIKE US</p><h2 tabindex="-1">The Soundtrack<br><em>of Us.</em></h2><div class="record-stage"><div class="record-orbit"></div><div class="vinyl"><div class="vinyl-label"><span>Y &amp; M</span><b>♬</b></div></div></div><div class="top-track"><span>OUR TOP SONG</span><h3>Lovesong</h3><p>Adele</p></div><div class="sound-bars" aria-hidden="true">'+Array.from({length:41},(_,i)=>'<i style="--h:'+ (8+Math.abs(Math.sin(i*1.12)*Math.sin(i*.26))*35)+'px;--d:'+(i%8*.09)+'s"></i>').join('')+'</div><div class="track-list" aria-label="Our three favourite songs">'+tracks.map((t,i)=>'<button type="button" class="track-row '+(i===activeTrack?'playing':'')+'" data-track="'+i+'" aria-pressed="'+(i===activeTrack)+'" aria-label="Play '+t.title+'"><span class="track-play">'+(i===activeTrack?'♫':'▶')+'</span><span class="track-index">'+pad(i+1)+'</span><span class="track-text"><strong>'+t.title+'</strong><small>'+t.artist+'</small></span><span class="track-status">'+(i===activeTrack?'Playing':'Play')+'</span></button>').join('')+'</div><div class="wrap-actions"><button type="button" class="wrap-outline" data-prev>← Memories</button><button type="button" class="wrap-cta" data-next>Seven little letters <span>♡</span></button></div></div>';
+  }
+  function jarPage(){
+    return '<div class="romance-page jar-page"><p class="eyebrow">A LITTLE JAR OF LOVE</p><h2 tabindex="-1">The <em>Love Jar.</em></h2><p class="romantic-sub">Seven little pieces of my heart.</p>'+noteJar()+'<div class="love-note-paper '+(selectedNote<0?'unopened':'')+'" id="love-note-paper" role="status"><span class="note-heart">♡</span><h3 id="current-note-title"'+(selectedNote<0?' hidden':'')+'>'+(selectedNote<0?'':noteTitles[selectedNote])+'</h3><p id="current-note">'+(selectedNote<0?'Choose any little envelope, my love.':config.notes[selectedNote])+'</p></div><span class="note-count" id="note-count">'+revealedNotes.size+' / 7 letters opened</span><div class="wrap-actions"><button type="button" class="wrap-outline" data-prev>← Our songs</button><button type="button" class="wrap-cta" data-next>My letter to you <span>♡</span></button></div></div>';
   }
   function fireworks() {
     const bursts=[[13,18,'#d4b483',0],[84,22,'#dba9b5',.6],[49,16,'#f7dfb3',1.1],[17,72,'#e2a1b2',1.4],[85,76,'#eecda4',.2]];
@@ -172,28 +238,43 @@
       '<div class="burst" style="--x:'+b[0]+'%;--y:'+b[1]+'%;--c:'+b[2]+';--delay:'+b[3]+'s">'+Array.from({length:13},(_,i)=>'<i style="--a:'+Math.round(i*360/13)+'deg"></i>').join('')+'</div>'
     ).join('')+'</div>';
   }
-  function sceneMarkup() {
-    if(scene===0) return '<p class="eyebrow">The last moments of 2026</p><div class="year-display">2026</div><h1 tabindex="-1">Goodbye, 2026.</h1><p>2026 gave me many things, but my favourite will always be you.</p><button type="button" class="cta" data-next>Take me into 2027 ✧</button>';
-    if(scene===1) return '<p class="eyebrow">A wish for 2027</p><div class="wish-stage">'+(wished?'<span class="wish-heart" aria-hidden="true">♥</span>':'<button type="button" class="wish-star" data-wish aria-label="Make a New Year wish">✦</button>')+'</div>'+
-      (wished?'<h2 tabindex="-1">Do you know what I wished for?</h2><p>You. In every year that comes after this one.</p><button type="button" class="cta" data-next>Continue ♡</button>':'<h2 tabindex="-1">Close your eyes. Make a wish.</h2><p>Touch the glowing star and keep your wish close to your heart.</p><button type="button" class="ghost" data-wish>Make a wish ✧</button>');
-    if(scene===2) return '<p class="eyebrow">A little jar of love</p><h2 tabindex="-1">Seven little pieces of my heart.</h2><p>Pick a little note, my love.</p>'+noteJar()+
-      '<div class="note-card" role="status"><p id="current-note">'+(selectedNote<0?'There is something I want you to know in every little note.':config.notes[selectedNote])+'</p></div><div class="note-actions"><span class="note-count" id="note-count">'+revealedNotes.size+' of 7 notes opened</span><button type="button" class="ghost" data-next>Continue to 2027 ♡</button></div>';
+  function sceneMarkup(){
+    if(scene===0)return wrapIntro();
+    if(scene===1)return memoryPage();
+    if(scene===2)return trackPage();
+    if(scene===3)return jarPage();
     const letter=config.finalLetter.map((paragraph,i)=>'<p'+(i===0?' class="letter-greeting"':'')+'>'+paragraph+'</p>').join('');
-    return fireworks()+'<div class="year-display new">2027</div><h2 tabindex="-1">Happy New Year, Toti.</h2><article class="final-letter" aria-label="Malak’s New Year letter">'+letter+'<p class="final-signature">Forever yours,<br>Malak ♡</p></article><span class="final-heart" aria-hidden="true">♡</span><button type="button" class="cta" data-go="home">Back to our little world</button><button type="button" class="ghost" data-go="newyear">Back to New Year</button>';
+    return '<div class="romance-page final-page">'+fireworks()+'<p class="eyebrow">Y &amp; M · THE NEXT CHAPTER</p><div class="year-display new">2027</div><h2 tabindex="-1">Happy New Year, Toti.</h2><article class="final-letter" aria-label="Malak’s New Year letter">'+letter+'<p class="final-signature">Forever yours,<br>Malak ♡</p></article><span class="final-heart" aria-hidden="true">♡</span><div class="wrap-actions"><button type="button" class="wrap-outline" data-prev>← Love Jar</button><button type="button" class="wrap-cta" data-go="home">Continue our story <span>♡</span></button></div></div>';
   }
-  function renderCelebration(focus=true) {
-    screen.innerHTML='<main class="scene-page">'+starField(62)+'<button class="back" type="button" data-go="newyear">← New Chapter with Toti</button>'+
-      '<div class="scene">'+sceneMarkup()+'</div><div class="scene-progress" aria-label="Step '+(scene+1)+' of 4">'+Array.from({length:4},(_,i)=>'<i class="'+(i===scene?'active':'')+'"></i>').join('')+'</div></main>';
-    screen.scrollTop=0;
+  function renderCelebration(focus=true){
+    host.dataset.wrapStage=scene<3?'green':'romance';
+    screen.dataset.wrapStage=scene<3?'green':'romance';
+    screen.innerHTML='<main class="wrap-experience"><div class="wrap-top"><button type="button" class="wrap-exit" data-go="newyear">← Year Wrap</button><div class="wrap-steps" aria-label="Step '+(scene+1)+' of 5">'+Array.from({length:5},(_,i)=>'<i class="'+(i<=scene?'active':'')+'"></i>').join('')+'</div><span>Y &amp; M</span></div><div class="wrap-scene">'+sceneMarkup()+'</div></main>';
+    screen.scrollTo({top:0,behavior:'instant'});syncTrackButtons();
     if(focus) screen.querySelector('h1,h2')?.focus({preventScroll:true});
   }
+  function setMemory(index){
+    if(!Number.isInteger(index)||index<0||index>=memories.length||scene!==1)return;
+    screen.querySelector('video')?.pause();memoryIndex=index;
+    root.getElementById('memory-content').innerHTML=memoryDisplay();
+  }
+  function setScene(index){
+    if(!Number.isInteger(index)||index<0||index>4)return;
+    if(scene===2&&index!==2&&activeTrack!==0)selectTrack(0);
+    screen.querySelector('video')?.pause();
+    scene=index;renderCelebration();
+  }
   function openNote(i, clicked) {
-    if (!Number.isInteger(i) || i<0 || i>=config.notes.length || scene!==2) return;
-    selectedNote=i; revealedNotes.add(i);
+    if(!Number.isInteger(i)||i<0||i>=config.notes.length||scene!==3)return;
+    selectedNote=i;revealedNotes.add(i);
+    const paper=root.getElementById('love-note-paper');
+    const title=root.getElementById('current-note-title');title.textContent=noteTitles[i];title.hidden=false;
     root.getElementById('current-note').textContent=config.notes[i];
-    root.getElementById('note-count').textContent=revealedNotes.size+' of 7 notes opened';
+    root.getElementById('note-count').textContent=revealedNotes.size+' / 7 letters opened';
+    paper.classList.remove('unopened');
+    paper.animate([{opacity:.5,transform:'translateY(-9px) scale(.98)'},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:350,easing:'ease-out'});
     screen.querySelectorAll('[data-note]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.note)===i)));
-    clicked.classList.add('read'); clicked.textContent='♡';
+    clicked.classList.add('read');clicked.querySelector('span').textContent='♡';
   }
 
   function init() {
@@ -295,6 +376,9 @@
   function navigate(to,focus=true) {
     if(!active || !['home','birthday','newyear','celebration'].includes(to)) return;
     if(route==='birthday' && to!=='birthday') resetBirthdayIfNeeded();
+    if(route==='celebration'&&to!=='celebration'){screen.querySelector('video')?.pause();leaveWrapAudio();}
+    if(to==='celebration'&&route!=='celebration')enterWrapAudio();
+    if(to!=='celebration'){delete host.dataset.wrapStage;delete screen.dataset.wrapStage;}
     closeMenu(false);
     route=to;
     host.dataset.route=to;
@@ -314,8 +398,8 @@
     } else {
       setUnderlyingInert(true); screen.hidden=false;
       if(to==='home') {document.title='A Little Place Called Us'; renderHome();}
-      if(to==='newyear') {document.title='New Chapter with Toti'; renderNewYear();}
-      if(to==='celebration') {document.title='Happy New Year, Toti'; renderCelebration(false);}
+      if(to==='newyear') {document.title='Year Wrap — Y & M'; renderNewYear();}
+      if(to==='celebration') {document.title='2026 Wrapped — Y & M'; renderCelebration(false);}
       screen.scrollTop=0;
       if(focus) screen.querySelector('h1,h2')?.focus({preventScroll:true});
     }
@@ -337,7 +421,13 @@
     drawerLastFocus=null;
   }
   function handleKey(event) {
-    if(drawer.hidden) return;
+    if(drawer.hidden){
+      if(route==='celebration'&&scene===1&&event.target.tagName!=='VIDEO'){
+        if(event.key==='ArrowLeft'){event.preventDefault();setMemory(memoryIndex-1);}
+        if(event.key==='ArrowRight'){event.preventDefault();setMemory(memoryIndex+1);}
+      }
+      return;
+    }
     if(event.key==='Escape') {event.preventDefault(); closeMenu();return;}
     if(event.key==='Tab') {
       const focusable=[...drawer.querySelectorAll('button:not(:disabled)')];
@@ -352,10 +442,14 @@
     if(b.dataset.go) {navigate(b.dataset.go);return;}
     if(b.dataset.scroll) {root.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:'smooth',block:'start'});return;}
     if(b.dataset.year!==undefined && config.openNewYears.includes(Number(b.dataset.year))) {
-      scene=0; wished=false; revealedNotes=new Set(); selectedNote=-1; navigate('celebration');return;
+      scene=0; memoryIndex=0; revealedNotes=new Set(); selectedNote=-1; navigate('celebration');return;
     }
-    if(b.dataset.wish!==undefined && scene===1){wished=true;renderCelebration();return;}
-    if(b.dataset.next!==undefined && scene<3){scene+=1;renderCelebration();return;}
+    if(b.dataset.next!==undefined){setScene(scene+1);return;}
+    if(b.dataset.prev!==undefined){setScene(scene-1);return;}
+    if(b.dataset.memoryPrev!==undefined){setMemory(memoryIndex-1);return;}
+    if(b.dataset.memoryNext!==undefined){setMemory(memoryIndex+1);return;}
+    if(b.dataset.memory!==undefined){setMemory(Number(b.dataset.memory));return;}
+    if(b.dataset.track!==undefined){selectTrack(Number(b.dataset.track));return;}
     if(b.dataset.note!==undefined) openNote(Number(b.dataset.note),b);
   }
   function syncSound() {
@@ -364,6 +458,7 @@
     sound.textContent=audio.muted?'♪̸':'♫';
     sound.setAttribute('aria-label',audio.muted?'Unmute music':'Mute music');
     sound.setAttribute('aria-pressed',String(audio.muted));
+    if(route==='celebration'&&scene===2)syncTrackButtons();
   }
 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
